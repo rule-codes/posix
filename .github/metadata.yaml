@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+# Triaged by AI-assisted bulk pass (2026-04-29).
+description: "Type-safe POSIX syscall wrappers for Swift."
+topics:
+  - compositions
+  - posix
+homepage: "https://rule.codes"
+socialPreview:
+  displayName: "POSIX"
+readme:
+  family: E
+platforms: apple,linux
+layer: compositions
