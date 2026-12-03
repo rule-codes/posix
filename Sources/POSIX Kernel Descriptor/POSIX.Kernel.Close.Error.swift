@@ -1,5 +1,5 @@
 public import Error
-public import ISO_9945_Core
+public import ISO_9945
 
 extension POSIX.Kernel.Close {
     public enum Error: Swift.Error, Sendable {

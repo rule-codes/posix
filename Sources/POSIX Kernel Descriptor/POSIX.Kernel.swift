@@ -1,4 +1,4 @@
-@_spi(Syscall) public import ISO_9945_Core
+@_spi(Syscall) public import ISO_9945
 
 extension POSIX.Kernel {
 

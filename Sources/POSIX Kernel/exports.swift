@@ -1,4 +1,4 @@
-@_exported public import POSIX_Core
+@_exported public import POSIX
 @_exported public import POSIX_Kernel_Clock
 @_exported public import POSIX_Kernel_Descriptor
 @_exported public import POSIX_Kernel_Directory
