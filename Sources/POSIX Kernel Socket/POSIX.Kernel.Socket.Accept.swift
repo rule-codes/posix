@@ -1,10 +1,5 @@
 public import ISO_9945_Kernel_Socket
 
-extension POSIX.Kernel {
-
-    public enum Socket {}
-}
-
 extension POSIX.Kernel.Socket {
 
     public enum Accept {}

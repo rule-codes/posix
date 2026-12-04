@@ -1,10 +1,5 @@
 public import ISO_9945_Kernel_File
 
-extension POSIX.Kernel {
-
-    public enum IO {}
-}
-
 extension POSIX.Kernel.IO {
 
     public enum Write {}
@@ -50,23 +45,15 @@ extension POSIX.Kernel.IO.Write {
         }
     }
 
+    /// Writes every byte of `buffer`, and throws `EIO` when a write makes no progress.
     @inlinable
-    public static func writeAll(
+    public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
-        guard let baseAddress = buffer.baseAddress else {
-            return
-        }
-
         var written = 0
-        let total = buffer.count
-
-        while written < total {
-            let remaining = unsafe UnsafeRawBufferPointer(
-                start: baseAddress.advanced(by: written),
-                count: total - written
-            )
+        while written < buffer.count {
+            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
             let n = unsafe try write(descriptor, from: remaining)
             if n == 0 {
 
@@ -74,6 +61,15 @@ extension POSIX.Kernel.IO.Write {
             }
             written += n
         }
+    }
+
+    @available(*, deprecated, renamed: "all(_:from:)")
+    @inlinable
+    public static func writeAll(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        from buffer: UnsafeRawBufferPointer
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
+        unsafe try all(descriptor, from: buffer)
     }
 }
 
@@ -101,12 +97,21 @@ extension POSIX.Kernel.IO.Write {
     }
 
     @inlinable
-    public static func writeAll(
+    public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift.Span<Byte>
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
         try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.IO.Write.Error) in
-            unsafe try writeAll(descriptor, from: buffer)
+            unsafe try all(descriptor, from: buffer)
         }
+    }
+
+    @available(*, deprecated, renamed: "all(_:from:)")
+    @inlinable
+    public static func writeAll(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        from span: Swift.Span<Byte>
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
+        try all(descriptor, from: span)
     }
 }

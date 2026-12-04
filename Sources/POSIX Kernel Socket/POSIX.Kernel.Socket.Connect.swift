@@ -30,7 +30,8 @@ extension POSIX.Kernel.Socket.Connect {
         }
     }
 
-    public static func awaitCompletion(
+    /// Waits until the descriptor is writable, then throws the connection's error, if any.
+    public static func wait(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
         var entries = [ISO.`9945`.Kernel.Poll.Entry(descriptor, requested: .output)]
@@ -51,6 +52,13 @@ extension POSIX.Kernel.Socket.Connect {
             throw .platform(Error::Error(code: code))
         }
     }
+
+    @available(*, deprecated, renamed: "wait(_:)")
+    public static func awaitCompletion(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
+    ) throws(ISO.`9945`.Kernel.Socket.Error) {
+        try wait(descriptor)
+    }
 }
 
 extension POSIX.Kernel.Socket.Connect {
@@ -63,7 +71,7 @@ extension POSIX.Kernel.Socket.Connect {
         do throws(ISO.`9945`.Kernel.Socket.Error) {
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address, length: length)
         } catch  where error.code.isInterrupted {
-            try awaitCompletion(descriptor)
+            try wait(descriptor)
         }
     }
 
@@ -74,7 +82,7 @@ extension POSIX.Kernel.Socket.Connect {
         do throws(ISO.`9945`.Kernel.Socket.Error) {
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
         } catch  where error.code.isInterrupted {
-            try awaitCompletion(descriptor)
+            try wait(descriptor)
         }
     }
 
@@ -85,7 +93,7 @@ extension POSIX.Kernel.Socket.Connect {
         do throws(ISO.`9945`.Kernel.Socket.Error) {
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
         } catch  where error.code.isInterrupted {
-            try awaitCompletion(descriptor)
+            try wait(descriptor)
         }
     }
 
@@ -96,7 +104,7 @@ extension POSIX.Kernel.Socket.Connect {
         do throws(ISO.`9945`.Kernel.Socket.Error) {
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
         } catch  where error.code.isInterrupted {
-            try awaitCompletion(descriptor)
+            try wait(descriptor)
         }
     }
 }

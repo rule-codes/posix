@@ -24,14 +24,14 @@
         #if canImport(Darwin)
             action.__sigaction_u.__sa_handler = pollTestSignalHandler
         #else
-            action.__sigaction_handler = unsafeBitCast(
+            action.__sigaction_handler = unsafe unsafeBitCast(
                 pollTestSignalHandler as @convention(c) (Int32) -> Void,
                 to: type(of: action.__sigaction_handler)
             )
         #endif
         action.sa_flags = 0
-        sigemptyset(&action.sa_mask)
-        sigaction(SIGURG, &action, &previous)
+        unsafe sigemptyset(&action.sa_mask)
+        unsafe sigaction(SIGURG, &action, &previous)
         return previous
     }
 
@@ -56,16 +56,16 @@
             return clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
         #else
             var ts = timespec()
-            clock_gettime(CLOCK_MONOTONIC, &ts)
+            unsafe clock_gettime(CLOCK_MONOTONIC, &ts)
             return UInt64(ts.tv_sec) * 1_000_000_000 + UInt64(ts.tv_nsec)
         #endif
     }
 
     private func pollThreadBody(_ context: PollRunContext) {
         var unblock = sigset_t()
-        sigemptyset(&unblock)
-        sigaddset(&unblock, SIGURG)
-        pthread_sigmask(SIG_UNBLOCK, &unblock, nil)
+        unsafe sigemptyset(&unblock)
+        unsafe sigaddset(&unblock, SIGURG)
+        unsafe pthread_sigmask(SIG_UNBLOCK, &unblock, nil)
 
         let start = monotonicNowNanoseconds()
         do {
@@ -98,7 +98,7 @@
             let previousHandler = installNonRestartingSIGURGHandler()
             defer {
                 var restore = previousHandler
-                sigaction(SIGURG, &restore, nil)
+                unsafe sigaction(SIGURG, &restore, nil)
             }
 
             let runContext = PollRunContext(
@@ -106,7 +106,7 @@
                     POSIX.Kernel.Poll.Entry(descriptors.read, requested: .input)
                 ]
             )
-            let runPointer = Unmanaged.passRetained(runContext).toOpaque()
+            let runPointer = unsafe Unmanaged.passRetained(runContext).toOpaque()
 
             var poller: pthread_t?
             #if canImport(Darwin)
@@ -125,24 +125,24 @@
                 let pollerThread = try #require(poller)
             #else
                 var pollerThread = pthread_t()
-                pthread_create(
+                unsafe pthread_create(
                     &pollerThread,
                     nil,
                     { raw in
-                        pollThreadBody(
+                        unsafe pollThreadBody(
                             Unmanaged<PollRunContext>
                                 .fromOpaque(raw!).takeRetainedValue()
                         )
                         return nil
                     },
-                    runPointer
+                    unsafe runPointer
                 )
                 poller = pollerThread
             #endif
 
             let interrupterContext = PollInterrupterContext(target: pollerThread)
             let interrupterPointer =
-                Unmanaged.passRetained(interrupterContext).toOpaque()
+                unsafe Unmanaged.passRetained(interrupterContext).toOpaque()
 
             var interrupter: pthread_t?
             #if canImport(Darwin)
@@ -160,17 +160,17 @@
                 )
             #else
                 var interrupterHandle = pthread_t()
-                pthread_create(
+                unsafe pthread_create(
                     &interrupterHandle,
                     nil,
                     { raw in
-                        interrupterThreadBody(
+                        unsafe interrupterThreadBody(
                             Unmanaged<PollInterrupterContext>
                                 .fromOpaque(raw!).takeRetainedValue()
                         )
                         return nil
                     },
-                    interrupterPointer
+                    unsafe interrupterPointer
                 )
                 interrupter = interrupterHandle
             #endif

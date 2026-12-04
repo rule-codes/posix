@@ -8,8 +8,6 @@ extension POSIX.Kernel.Memory {
 extension POSIX.Kernel.Memory.Lock {
 
     public typealias Error = Memory.Lock.Error
-
-    public typealias All = Memory.Lock.All
 }
 
 extension POSIX.Kernel.Memory.Lock {
@@ -32,13 +30,15 @@ extension POSIX.Kernel.Memory.Lock {
         try unsafe Memory.Lock.unlock(address: address, length: length)
     }
 
+    @available(*, deprecated, message: "rewrite: All.lock($0)")
     @inlinable
     public static func lockAll(_ flags: Memory.Lock.All.Options) throws(Memory.Lock.Error) {
-        try Memory.Lock.lockAll(flags)
+        try All.lock(flags)
     }
 
+    @available(*, deprecated, message: "rewrite: All.unlock()")
     @inlinable
     public static func unlockAll() throws(Memory.Lock.Error) {
-        try Memory.Lock.unlockAll()
+        try All.unlock()
     }
 }
