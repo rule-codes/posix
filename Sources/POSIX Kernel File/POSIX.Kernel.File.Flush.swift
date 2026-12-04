@@ -41,6 +41,7 @@ extension POSIX.Kernel.File.Flush {
 
             switch error {
             case .handle(let e): throw .handle(e)
+
             case .path(let e):
                 let code: Error::Error.Code
                 switch e {
@@ -54,6 +55,7 @@ extension POSIX.Kernel.File.Flush {
                 case .nameTooLong: code = .ENAMETOOLONG
                 }
                 throw .platform(Error::Error(code: code))
+
             case .platform(let e): throw .platform(e)
             }
         }

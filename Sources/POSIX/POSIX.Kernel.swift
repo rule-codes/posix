@@ -1,5 +1,3 @@
-public enum POSIX {}
-
 extension POSIX {
 
     public enum Kernel {}
