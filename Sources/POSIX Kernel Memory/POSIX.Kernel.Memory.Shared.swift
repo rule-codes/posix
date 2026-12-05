@@ -21,8 +21,8 @@ extension POSIX.Kernel.Memory.Shared {
     public static func open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
-        options: Memory.Shared.Options = [],
-        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite
+        permissions: ISO.`9945`.Kernel.File.Permissions = .ownerReadWrite,
+        options: Memory.Shared.Options = []
     ) throws(Memory.Shared.Error) -> ISO.`9945`.Kernel.Descriptor {
         try unsafe Memory.Shared.open(
             name: name,
@@ -30,6 +30,18 @@ extension POSIX.Kernel.Memory.Shared {
             options: options,
             permissions: permissions
         )
+    }
+
+    @available(*, deprecated, message: "rewrite: open(name: $0, access: $1, permissions: $3, options: $2)")
+    @unsafe
+    @inlinable
+    public static func open(
+        name: UnsafePointer<CChar>,
+        access: Memory.Shared.Access,
+        options: Memory.Shared.Options,
+        permissions: ISO.`9945`.Kernel.File.Permissions
+    ) throws(Memory.Shared.Error) -> ISO.`9945`.Kernel.Descriptor {
+        try unsafe open(name: name, access: access, permissions: permissions, options: options)
     }
 
     @unsafe

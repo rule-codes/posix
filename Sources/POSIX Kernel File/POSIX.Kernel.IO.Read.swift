@@ -46,23 +46,15 @@ extension POSIX.Kernel.IO.Read {
         }
     }
 
+    /// Reads until `buffer` is full or the end of the file, and returns the number of bytes read.
     @inlinable
-    public static func readAll(
+    public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
-        guard let baseAddress = buffer.baseAddress else {
-            return 0
-        }
-
         var totalRead = 0
-        let total = buffer.count
-
-        while totalRead < total {
-            let remaining = unsafe UnsafeMutableRawBufferPointer(
-                start: baseAddress.advanced(by: totalRead),
-                count: total - totalRead
-            )
+        while totalRead < buffer.count {
+            let remaining = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
             let n = unsafe try read(descriptor, into: remaining)
             if n == 0 {
                 break
@@ -70,6 +62,15 @@ extension POSIX.Kernel.IO.Read {
             totalRead += n
         }
         return totalRead
+    }
+
+    @available(*, deprecated, renamed: "all(_:into:)")
+    @inlinable
+    public static func readAll(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        into buffer: UnsafeMutableRawBufferPointer
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+        unsafe try all(descriptor, into: buffer)
     }
 }
 

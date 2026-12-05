@@ -28,9 +28,9 @@ extension POSIX.Kernel.Socket.Send {
     public static func to(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift.Span<Byte>,
-        options: ISO.`9945`.Kernel.Socket.Message.Options = [],
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
-        addressLength: ISO.`9945`.Kernel.Socket.Address.Length
+        addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
+        options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
@@ -45,6 +45,17 @@ extension POSIX.Kernel.Socket.Send {
                 continue
             }
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: to($0, from: $1, address: $3, addressLength: $4, options: $2)")
+    public static func to(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        from span: Swift.Span<Byte>,
+        options: ISO.`9945`.Kernel.Socket.Message.Options,
+        address: ISO.`9945`.Kernel.Socket.Address.Storage,
+        addressLength: ISO.`9945`.Kernel.Socket.Address.Length
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+        try to(descriptor, from: span, address: address, addressLength: addressLength, options: options)
     }
 
     public static func message(

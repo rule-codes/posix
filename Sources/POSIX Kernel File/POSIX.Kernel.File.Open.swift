@@ -19,8 +19,8 @@ extension POSIX.Kernel.File.Open {
     public static func open(
         path: borrowing Path.Borrowed,
         mode: ISO.`9945`.Kernel.File.Open.Mode,
-        options: ISO.`9945`.Kernel.File.Open.Options,
-        permissions: ISO.`9945`.Kernel.File.Permissions
+        permissions: ISO.`9945`.Kernel.File.Permissions,
+        options: ISO.`9945`.Kernel.File.Open.Options
     ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
         while true {
             do throws(ISO.`9945`.Kernel.File.Open.Error) {
@@ -40,5 +40,15 @@ extension POSIX.Kernel.File.Open {
                 throw error
             }
         }
+    }
+
+    @available(*, deprecated, message: "rewrite: open(path: $0, mode: $1, permissions: $3, options: $2)")
+    public static func open(
+        path: borrowing Path.Borrowed,
+        mode: ISO.`9945`.Kernel.File.Open.Mode,
+        options: ISO.`9945`.Kernel.File.Open.Options,
+        permissions: ISO.`9945`.Kernel.File.Permissions
+    ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
+        try open(path: path, mode: mode, permissions: permissions, options: options)
     }
 }

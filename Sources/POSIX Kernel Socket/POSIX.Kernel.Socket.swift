@@ -1,5 +1,10 @@
 public import ISO_9945_Kernel_Socket
 
+extension POSIX.Kernel {
+
+    public enum Socket {}
+}
+
 extension POSIX.Kernel.Socket {
 
     public typealias Address = ISO.`9945`.Kernel.Socket.Address

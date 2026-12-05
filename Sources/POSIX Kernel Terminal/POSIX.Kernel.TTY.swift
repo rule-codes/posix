@@ -10,22 +10,8 @@
 
     extension POSIX.Kernel.TTY {
 
-        public enum Size {}
-    }
-
-    extension POSIX.Kernel.TTY {
-
         public static func isTTY(_ descriptor: borrowing POSIX.Kernel.Descriptor) -> Bool {
             ISO.`9945`.Kernel.TTY.isTTY(descriptor)
-        }
-    }
-
-    extension POSIX.Kernel.TTY.Size {
-
-        public static func query(
-            _ descriptor: borrowing POSIX.Kernel.Descriptor
-        ) throws(Error::Error) -> ISO.`9945`.Kernel.TTY.Size {
-            try ISO.`9945`.Kernel.TTY.Size.query(descriptor)
         }
     }
 

@@ -25,7 +25,6 @@ let package = Package(
         .library(name: "POSIX Kernel Lock", targets: ["POSIX Kernel Lock"]),
         .library(name: "POSIX Kernel Poll", targets: ["POSIX Kernel Poll"]),
         .library(name: "POSIX Kernel Socket", targets: ["POSIX Kernel Socket"]),
-        .library(name: "POSIX Kernel Socket Address", targets: ["POSIX Kernel Socket Address"]),
         .library(name: "POSIX Kernel Memory", targets: ["POSIX Kernel Memory"]),
         .library(name: "POSIX Kernel Signal", targets: ["POSIX Kernel Signal"]),
         .library(name: "POSIX Kernel Process", targets: ["POSIX Kernel Process"]),
@@ -49,16 +48,13 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)")
+        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
+        .trait(name: "Glob", description: "Glob pattern matching over the file system (POSIX Kernel Glob)"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/error",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/path",
             branch: "main"
         ),
         .package(
@@ -71,15 +67,10 @@ let package = Package(
             traits: ["Parser"]
         ),
         .package(
-            url: "https://github.com/rule-codes/either",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/iso-9945",
             branch: "main",
             traits: [.trait(name: "Loader", condition: .when(traits: ["Loader"]))]
         ),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared"]),
     ],
     targets: [
 
@@ -106,8 +97,6 @@ let package = Package(
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
                 .target(name: "POSIX"),
-                .product(name: "Path", package: "path"),
-                .product(name: "Either", package: "either"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
             ]
         ),
@@ -151,20 +140,11 @@ let package = Package(
         ),
 
         .target(
-            name: "POSIX Kernel Socket Address",
-            dependencies: [
-                .target(name: "POSIX"),
-                .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
-            ]
-        ),
-
-        .target(
             name: "POSIX Kernel Memory",
             dependencies: [
                 .target(name: "POSIX"),
                 .target(name: "POSIX Kernel Descriptor"),
                 .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
-                .product(name: "Memory", package: "memory"),
             ]
         ),
 
@@ -221,7 +201,6 @@ let package = Package(
             name: "POSIX Kernel Glob",
             dependencies: [
                 .target(name: "POSIX"),
-                .product(name: "Path", package: "path"),
                 .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
 
@@ -264,7 +243,6 @@ let package = Package(
                 .target(name: "POSIX Kernel Lock"),
                 .target(name: "POSIX Kernel Poll"),
                 .target(name: "POSIX Kernel Socket"),
-                .target(name: "POSIX Kernel Socket Address"),
                 .target(name: "POSIX Kernel Memory"),
                 .target(name: "POSIX Kernel Signal"),
                 .target(name: "POSIX Kernel Process"),
@@ -310,17 +288,15 @@ let package = Package(
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
-    let ecosystem: [SwiftSetting] = [
-        .strictMemorySafety(),
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableExperimentalFeature("Lifetimes"),
-        .enableUpcomingFeature("InferIsolatedConformances"),
-    ]
-
-    let package: [SwiftSetting] = []
-
-    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem + package
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }

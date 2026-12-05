@@ -1,8 +1,9 @@
-#if !os(Windows)
+#if Glob && !os(Windows)
 
     public import Path
     public import Glob
 
+    @available(*, deprecated, message: "rewrite: Path(Array($0.utf8).span)")
     public func makePath(_ string: Swift.String) -> Path {
         Path(Array(string.utf8).span)
     }
@@ -14,7 +15,7 @@
             in directory: Swift.String,
             options: Options = .init()
         ) throws(Error) -> [Swift.String] {
-            let path = makePath(directory)
+            let path = Path(Array(directory.utf8).span)
             return try match(pattern: pattern, in: path.view, options: options)
         }
 
@@ -24,7 +25,7 @@
             in directory: Swift.String,
             options: Options = .init()
         ) throws(Error) -> [Swift.String] {
-            let path = makePath(directory)
+            let path = Path(Array(directory.utf8).span)
             return try match(
                 include: include,
                 excluding: excluding,
@@ -39,7 +40,7 @@
             options: Options = .init(),
             body: (Swift.String) -> Void
         ) throws(Error) {
-            let path = makePath(directory)
+            let path = Path(Array(directory.utf8).span)
             try match(pattern: pattern, in: path.view, options: options, body: body)
         }
     }
