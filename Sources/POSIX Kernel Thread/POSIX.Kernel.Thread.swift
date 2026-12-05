@@ -43,7 +43,7 @@ extension POSIX.Kernel.Thread {
 extension POSIX.Kernel.Thread {
 
     /// Suspends the calling thread for the full duration, resuming after each signal interruption.
-    public static func sleep(_ duration: Duration) {
+    public static func sleep(_ duration: Swift.Duration) {
         var remaining = duration
         while let unslept = ISO.`9945`.Kernel.Thread.sleep(remaining) {
             remaining = unslept
