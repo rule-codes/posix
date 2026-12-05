@@ -7,7 +7,7 @@ extension ISO.`9945`.Kernel.File.Handle {
     @inlinable
     public borrowing func write(
         all buffer: UnsafeRawBufferPointer
-    ) throws(Either<Self.Error, Interrupt>) {
+    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
         var written = 0
         while written < buffer.count {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
@@ -39,7 +39,7 @@ extension ISO.`9945`.Kernel.File.Handle {
     @inlinable
     public borrowing func writeAll(
         from buffer: UnsafeRawBufferPointer
-    ) throws(Either<Self.Error, Interrupt>) {
+    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
         try unsafe write(all: buffer)
     }
 }
@@ -49,9 +49,9 @@ extension ISO.`9945`.Kernel.File.Handle {
     @inlinable
     public borrowing func write(
         all span: Swift.Span<Byte>
-    ) throws(Either<Self.Error, Interrupt>) {
+    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
         try span.withUnsafeBytes {
-            (buffer: UnsafeRawBufferPointer) throws(Either<Self.Error, Interrupt>) in
+            (buffer: UnsafeRawBufferPointer) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) in
             try unsafe write(all: buffer)
         }
     }
@@ -60,7 +60,7 @@ extension ISO.`9945`.Kernel.File.Handle {
     @inlinable
     public borrowing func writeAll(
         from span: Swift.Span<Byte>
-    ) throws(Either<Self.Error, Interrupt>) {
+    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
         try write(all: span)
     }
 }

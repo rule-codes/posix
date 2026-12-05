@@ -16,7 +16,7 @@ extension POSIX.Kernel.Directory.Working {
     public static func current(
         into buffer: UnsafeMutableBufferPointer<CChar>
     ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Int {
-        try unsafe ISO.`9945`.Kernel.Directory.Working.current(into: buffer)
+        try unsafe Int(clamping: ISO.`9945`.Kernel.Directory.Working.current(into: buffer))
     }
 
     /// Calls `body` with the bytes of the working directory's path.

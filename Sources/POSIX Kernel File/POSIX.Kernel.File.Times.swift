@@ -15,17 +15,12 @@ extension POSIX.Kernel.File.Times {
     /// Sets the times of the file at `path`; of the link itself when `symbolicLink` is `.unfollowed`.
     @inlinable
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time.Instant,
+        modification modificationTime: Time.Instant,
         at path: borrowing Path.Borrowed,
         symbolicLink: POSIX.Kernel.Link.Symbolic.Following = .followed
     ) throws(ISO.`9945`.Kernel.File.Times.Error) {
-        try ISO.`9945`.Kernel.File.Times.set(
-            access: accessTime,
-            modification: modificationTime,
-            at: path,
-            followSymlinks: symbolicLink == .followed
-        )
+        try ISO.`9945`.Kernel.File.Times.set(access: accessTime, modification: modificationTime, at: path, symbolicLink: symbolicLink == .followed ? .followed : .unfollowed)
     }
 
     @available(*, deprecated, message: "rewrite: set(access: $0, modification: $1, at: $2, symbolicLink: $3 ? .followed : .unfollowed)")
@@ -46,8 +41,8 @@ extension POSIX.Kernel.File.Times {
 
     @inlinable
     public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
+        access accessTime: Time.Instant,
+        modification modificationTime: Time.Instant,
         on descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(ISO.`9945`.Kernel.File.Times.Error) {
         try ISO.`9945`.Kernel.File.Times.set(

@@ -70,7 +70,7 @@ extension POSIX.Kernel.Environment {
         to value: UnsafePointer<String.Char>,
         existing: Existing = .replaced
     ) throws(ISO.`9945`.Kernel.Environment.Error) {
-        try unsafe ISO.`9945`.Kernel.Environment.set(name, to: value, overwrite: existing == .replaced)
+        try unsafe ISO.`9945`.Kernel.Environment.set(name, to: value, existing: existing == .replaced ? .replaced : .kept)
     }
 
     @available(*, deprecated, message: "rewrite: set($0, to: $1, existing: $2 ? .replaced : .kept)")

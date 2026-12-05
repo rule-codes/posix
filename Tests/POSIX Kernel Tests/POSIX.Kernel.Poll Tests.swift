@@ -22,7 +22,7 @@
         var previous = sigaction()
         var action = sigaction()
         #if canImport(Darwin)
-            action.__sigaction_u.__sa_handler = pollTestSignalHandler
+            unsafe action.__sigaction_u.__sa_handler = pollTestSignalHandler
         #else
             action.__sigaction_handler = unsafe unsafeBitCast(
                 pollTestSignalHandler as @convention(c) (Int32) -> Void,
@@ -46,9 +46,14 @@
         }
     }
 
+    @safe
     private final class PollInterrupterContext {
         let target: pthread_t
-        init(target: pthread_t) { self.target = target }
+        #if canImport(Darwin)
+            init(target: pthread_t) { unsafe self.target = target }
+        #else
+            init(target: pthread_t) { self.target = target }
+        #endif
     }
 
     private func monotonicNowNanoseconds() -> UInt64 {
@@ -83,7 +88,11 @@
     private func interrupterThreadBody(_ context: PollInterrupterContext) {
         for _ in 0..<12 {
             usleep(50_000)
-            pthread_kill(context.target, SIGURG)
+            #if canImport(Darwin)
+                unsafe pthread_kill(context.target, SIGURG)
+            #else
+                pthread_kill(context.target, SIGURG)
+            #endif
         }
     }
 
@@ -110,19 +119,19 @@
 
             var poller: pthread_t?
             #if canImport(Darwin)
-                pthread_create(
+                unsafe pthread_create(
                     &poller,
                     nil,
                     { raw in
-                        pollThreadBody(
+                        unsafe pollThreadBody(
                             Unmanaged<PollRunContext>
                                 .fromOpaque(raw).takeRetainedValue()
                         )
                         return nil
                     },
-                    runPointer
+                    unsafe runPointer
                 )
-                let pollerThread = try #require(poller)
+                let pollerThread = try unsafe #require(poller)
             #else
                 var pollerThread = pthread_t()
                 unsafe pthread_create(
@@ -140,23 +149,27 @@
                 poller = pollerThread
             #endif
 
-            let interrupterContext = PollInterrupterContext(target: pollerThread)
+            #if canImport(Darwin)
+                let interrupterContext = unsafe PollInterrupterContext(target: pollerThread)
+            #else
+                let interrupterContext = PollInterrupterContext(target: pollerThread)
+            #endif
             let interrupterPointer =
                 unsafe Unmanaged.passRetained(interrupterContext).toOpaque()
 
             var interrupter: pthread_t?
             #if canImport(Darwin)
-                pthread_create(
+                unsafe pthread_create(
                     &interrupter,
                     nil,
                     { raw in
-                        interrupterThreadBody(
+                        unsafe interrupterThreadBody(
                             Unmanaged<PollInterrupterContext>
                                 .fromOpaque(raw).takeRetainedValue()
                         )
                         return nil
                     },
-                    interrupterPointer
+                    unsafe interrupterPointer
                 )
             #else
                 var interrupterHandle = pthread_t()
@@ -175,10 +188,17 @@
                 interrupter = interrupterHandle
             #endif
 
-            pthread_join(pollerThread, nil)
-            if let interrupter {
-                pthread_join(interrupter, nil)
-            }
+            #if canImport(Darwin)
+                unsafe pthread_join(pollerThread, nil)
+                if let interrupter = unsafe interrupter {
+                    unsafe pthread_join(interrupter, nil)
+                }
+            #else
+                pthread_join(pollerThread, nil)
+                if let interrupter {
+                    pthread_join(interrupter, nil)
+                }
+            #endif
 
             #expect(runContext.failed == false)
             #expect(runContext.result == 0)

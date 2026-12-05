@@ -108,7 +108,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*.txt")
+                let pattern = try Glob.Pattern("*.txt")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 2)
@@ -122,7 +122,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("file?.txt")
+                let pattern = try Glob.Pattern("file?.txt")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 2)
@@ -136,7 +136,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("file1.txt")
+                let pattern = try Glob.Pattern("file1.txt")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 1)
@@ -149,7 +149,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("src/*.swift")
+                let pattern = try Glob.Pattern("src/*.swift")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 3)
@@ -164,7 +164,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*.xyz")
+                let pattern = try Glob.Pattern("*.xyz")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.isEmpty)
@@ -178,7 +178,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("**/*.swift")
+                let pattern = try Glob.Pattern("**/*.swift")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 3)
@@ -193,7 +193,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("**/*.md")
+                let pattern = try Glob.Pattern("**/*.md")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 3)
@@ -210,7 +210,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("file[12].txt")
+                let pattern = try Glob.Pattern("file[12].txt")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 2)
@@ -226,7 +226,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*.txt")
+                let pattern = try Glob.Pattern("*.txt")
                 let options = Glob.Options(dotfiles: .explicit)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -240,7 +240,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*.txt")
+                let pattern = try Glob.Pattern("*.txt")
                 let options = Glob.Options(dotfiles: .always)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -254,7 +254,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern(".*")
+                let pattern = try Glob.Pattern(".*")
                 let options = Glob.Options(dotfiles: .never)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -267,7 +267,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern(".*.txt")
+                let pattern = try Glob.Pattern(".*.txt")
                 let options = Glob.Options(dotfiles: .explicit)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -281,7 +281,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*.txt")
+                let pattern = try Glob.Pattern("*.txt")
                 let options = Glob.Options(ordering: .deterministic)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -297,7 +297,7 @@
                 let fd = unsafe open(upperPath, O_CREAT | O_WRONLY, 0o644)
                 if fd >= 0 { close(fd) }
 
-                let pattern = Glob.Pattern("*.txt")
+                let pattern = try Glob.Pattern("*.txt")
                 let options = Glob.Options(caseInsensitive: true)
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
 
@@ -312,8 +312,8 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let include = [Glob.Pattern("*.txt")]
-                let exclude = [Glob.Pattern("file1.txt")]
+                let include = try [Glob.Pattern("*.txt")]
+                let exclude = try [Glob.Pattern("file1.txt")]
                 let results = try Glob.match(
                     include: include,
                     excluding: exclude,
@@ -343,8 +343,8 @@
                 let stepFile = docDir + "/step-01-imports.swift"
                 unsafe close(open(stepFile, O_CREAT | O_WRONLY, 0o644))
 
-                let include = [Glob.Pattern("**/*.swift")]
-                let exclude = [Glob.Pattern("**/*.docc/**")]
+                let include = try [Glob.Pattern("**/*.swift")]
+                let exclude = try [Glob.Pattern("**/*.docc/**")]
                 let results = try Glob.match(
                     include: include,
                     excluding: exclude,
@@ -374,8 +374,8 @@
                 let stepFile = docDir + "/step-01-imports.swift"
                 unsafe close(open(stepFile, O_CREAT | O_WRONLY, 0o644))
 
-                let include = [Glob.Pattern("**/*.swift")]
-                let exclude = [Glob.Pattern("**/*.docc/**")]
+                let include = try [Glob.Pattern("**/*.swift")]
+                let exclude = try [Glob.Pattern("**/*.docc/**")]
                 let results = try Glob.match(
                     include: include,
                     excluding: exclude,
@@ -394,7 +394,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let include = [
+                let include = try [
                     Glob.Pattern("*.txt"),
                     Glob.Pattern("*.md"),
                 ]
@@ -411,7 +411,7 @@
     extension Glob.Test.Unit {
         @Test
         func `Match non-existent directory throws notFound`() throws {
-            let pattern = Glob.Pattern("*.txt")
+            let pattern = try Glob.Pattern("*.txt")
 
             #expect(throws: Glob.Error.self) {
                 _ = try Glob.match(
@@ -430,7 +430,7 @@
                 unsafe mkdir(restrictedDir, 0o000)
                 defer { unsafe chmod(restrictedDir, 0o755) }
 
-                let pattern = Glob.Pattern("**/*.txt")
+                let pattern = try Glob.Pattern("**/*.txt")
                 let options = Glob.Options(onError: .skip)
 
                 let results = try Glob.match(pattern: pattern, in: dir, options: options)
@@ -443,7 +443,7 @@
         @Test
         func `Match empty pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
-                let pattern = Glob.Pattern("")
+                let pattern = try Glob.Pattern("")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count == 1)
@@ -457,7 +457,7 @@
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
 
-                let pattern = Glob.Pattern("*")
+                let pattern = try Glob.Pattern("*")
                 let results = try Glob.match(pattern: pattern, in: dir)
 
                 #expect(results.count >= 4)

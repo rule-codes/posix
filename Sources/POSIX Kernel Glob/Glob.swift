@@ -111,7 +111,7 @@
             options: Options,
             body: (Swift.String) -> Void
         ) throws(Error) {
-            if let maxDepth = options.maxDepth, depth > maxDepth {
+            if let limit = options.depth, depth > Int(clamping: limit) {
                 return
             }
 
@@ -337,7 +337,7 @@
             let gap = separator == nil ? 0 : 1
             let baseCount = base.count
             let basePointer = unsafe base.view.pointer
-            return unsafe Path(count: baseCount + gap + component.count) { buffer in
+            return unsafe Path.init(count: Cardinal(UInt(baseCount + gap + component.count)), initializingWith: { buffer in
                 unsafe buffer.initialize(from: basePointer, count: baseCount)
                 if let separator {
                     unsafe buffer[baseCount] = separator
@@ -345,7 +345,7 @@
                 for (index, byte) in component.enumerated() {
                     unsafe buffer[baseCount + gap + index] = byte
                 }
-            }
+            })
         }
 
         /// The slant to put between `base` and a name, or `nil` when `base` already ends in one.
