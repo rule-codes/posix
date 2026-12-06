@@ -27,8 +27,8 @@ extension POSIX.Kernel.File.Open {
                 return try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: mode,
-                    options: options,
-                    permissions: permissions
+                    permissions: permissions,
+                    options: options
                 )
             } catch {
 

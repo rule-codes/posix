@@ -27,8 +27,8 @@ extension POSIX.Kernel.Memory.Shared {
         try unsafe Memory.Shared.open(
             name: name,
             access: access,
-            options: options,
-            permissions: permissions
+            permissions: permissions,
+            options: options
         )
     }
 

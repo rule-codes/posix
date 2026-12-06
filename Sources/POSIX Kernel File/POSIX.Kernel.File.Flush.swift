@@ -72,8 +72,8 @@ extension POSIX.Kernel.File.Flush {
                 return try ISO.`9945`.Kernel.File.Open.open(
                     path: path,
                     mode: .read,
-                    options: [.execClose],
-                    permissions: .none
+                    permissions: .none,
+                    options: [.execClose]
                 )
             } catch {
                 if case .platform(let e) = error, e.code.isInterrupted {

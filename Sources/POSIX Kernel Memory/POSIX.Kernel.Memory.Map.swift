@@ -40,9 +40,9 @@ extension POSIX.Kernel.Memory.Map {
             addr: addr,
             length: length,
             protection: protection,
-            flags: flags,
             descriptor: descriptor,
-            offset: offset
+            offset: offset,
+            flags: flags
         )
     }
 

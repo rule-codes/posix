@@ -43,9 +43,9 @@ extension POSIX.Kernel.Socket.Send {
                         try ISO.`9945`.Kernel.Socket.Send.to(
                             descriptor,
                             from: span,
-                            options: options,
                             address: address,
-                            addressLength: addressLength
+                            addressLength: addressLength,
+                            options: options
                         )
                     )
                 )
