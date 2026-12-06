@@ -15,11 +15,15 @@ extension POSIX.Kernel.Socket.Receive {
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Receive.receive(
-                    descriptor,
-                    into: &span,
-                    options: options
-                )))
+                return Cardinal(
+                    UInt(
+                        try ISO.`9945`.Kernel.Socket.Receive.receive(
+                            descriptor,
+                            into: &span,
+                            options: options
+                        )
+                    )
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -96,11 +100,15 @@ extension POSIX.Kernel.Socket.Receive {
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Receive.message(
-                    descriptor,
-                    header: &header,
-                    options: options
-                )))
+                return Cardinal(
+                    UInt(
+                        try ISO.`9945`.Kernel.Socket.Receive.message(
+                            descriptor,
+                            header: &header,
+                            options: options
+                        )
+                    )
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }

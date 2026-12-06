@@ -14,11 +14,15 @@ extension POSIX.Kernel.Socket.Send {
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Send.send(
-                    descriptor,
-                    from: span,
-                    options: options
-                )))
+                return Cardinal(
+                    UInt(
+                        try ISO.`9945`.Kernel.Socket.Send.send(
+                            descriptor,
+                            from: span,
+                            options: options
+                        )
+                    )
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -34,13 +38,17 @@ extension POSIX.Kernel.Socket.Send {
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Send.to(
-                    descriptor,
-                    from: span,
-                    options: options,
-                    address: address,
-                    addressLength: addressLength
-                )))
+                return Cardinal(
+                    UInt(
+                        try ISO.`9945`.Kernel.Socket.Send.to(
+                            descriptor,
+                            from: span,
+                            options: options,
+                            address: address,
+                            addressLength: addressLength
+                        )
+                    )
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -54,11 +62,15 @@ extension POSIX.Kernel.Socket.Send {
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Send.message(
-                    descriptor,
-                    header: &header,
-                    options: options
-                )))
+                return Cardinal(
+                    UInt(
+                        try ISO.`9945`.Kernel.Socket.Send.message(
+                            descriptor,
+                            header: &header,
+                            options: options
+                        )
+                    )
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }

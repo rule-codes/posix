@@ -1,5 +1,5 @@
-public import ISO_9945_Kernel_Poll
 public import ISO_9945_Kernel_Clock
+public import ISO_9945_Kernel_Poll
 
 extension POSIX.Kernel {
 

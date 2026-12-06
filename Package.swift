@@ -224,19 +224,39 @@ let package = Package(
         .target(
             name: "POSIX Test Support",
             dependencies: [
-                .target(name: "POSIX Kernel Glob"),
+                .target(name: "POSIX Kernel Glob")
             ],
             path: "Tests/Support"
         ),
 
         .testTarget(
-            name: "POSIX Kernel Tests",
+            name: "POSIX Kernel File Tests",
             dependencies: [
                 .target(name: "POSIX Kernel File"),
-                .target(name: "POSIX Kernel Glob"),
-                .target(name: "POSIX Kernel Poll"),
-                .target(name: "POSIX Kernel System"),
                 .target(name: "POSIX Test Support"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Glob Tests",
+            dependencies: [
+                .target(name: "POSIX Kernel Glob"),
+                .target(name: "POSIX Test Support"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Poll Tests",
+            dependencies: [
+                .target(name: "POSIX Kernel File"),
+                .target(name: "POSIX Kernel Poll"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel System Tests",
+            dependencies: [
+                .target(name: "POSIX Kernel System")
             ]
         ),
     ],

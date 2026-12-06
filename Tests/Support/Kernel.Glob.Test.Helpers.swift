@@ -1,6 +1,6 @@
 #if Glob && !os(Windows)
 
-    public import Path
+    import Path
     public import Glob
 
     extension Glob {
