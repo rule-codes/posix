@@ -38,7 +38,7 @@
 
     private final class PollRunContext: @unchecked Sendable {
         var entries: [POSIX.Kernel.Poll.Entry]
-        var result: Int = -1
+        var result: Cardinal?
         var failed: Bool = false
         var elapsedMilliseconds: UInt64 = 0
 
@@ -202,7 +202,7 @@
             #endif
 
             #expect(runContext.failed == false)
-            #expect(runContext.result == 0)
+            #expect(runContext.result == .zero)
 
             #expect(runContext.elapsedMilliseconds < 600)
         }
