@@ -13,7 +13,7 @@ extension ISO.`9945`.Kernel.File.Handle {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
             let n: Int
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                n = try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining)
+                n = Int(clamping: try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining))
             } catch {
                 if error.code.isInterrupted {
                     throw .right(.occurred)

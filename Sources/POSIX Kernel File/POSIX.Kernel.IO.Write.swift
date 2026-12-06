@@ -19,7 +19,7 @@ extension POSIX.Kernel.IO.Write {
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)))
+                return unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -34,15 +34,11 @@ extension POSIX.Kernel.IO.Write {
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return Cardinal(
-                    UInt(
-                        unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
+                return unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
                             descriptor,
                             from: buffer,
                             at: offset
                         )
-                    )
-                )
             } catch  where error.code.isInterrupted {
                 continue
             }

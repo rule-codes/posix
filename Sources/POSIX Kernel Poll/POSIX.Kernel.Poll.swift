@@ -24,7 +24,7 @@ extension POSIX.Kernel.Poll {
         guard timeout > 0 else {
             while true {
                 do throws(Error::Error) {
-                    return Cardinal(UInt(try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: timeout)))
+                    return try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: timeout)
                 } catch  where error.code.isInterrupted {
                     continue
                 }
@@ -35,7 +35,7 @@ extension POSIX.Kernel.Poll {
         var remaining = timeout
         while true {
             do throws(Error::Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: remaining)))
+                return try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: remaining)
             } catch  where error.code.isInterrupted {
                 let elapsedMilliseconds = UInt64((Clock.Continuous.now.offset - start.offset) / .milliseconds(1))
                 guard elapsedMilliseconds < UInt64(timeout) else {

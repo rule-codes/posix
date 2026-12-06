@@ -20,7 +20,7 @@ extension POSIX.Kernel.IO.Read {
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)))
+                return unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -35,15 +35,11 @@ extension POSIX.Kernel.IO.Read {
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return Cardinal(
-                    UInt(
-                        unsafe try ISO.`9945`.Kernel.IO.Read.pread(
+                return unsafe try ISO.`9945`.Kernel.IO.Read.pread(
                             descriptor,
                             into: buffer,
                             at: offset
                         )
-                    )
-                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -78,7 +74,7 @@ extension POSIX.Kernel.IO.Read {
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return Cardinal(UInt(try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)))
+                return try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)
             } catch  where error.code.isInterrupted {
                 continue
             }
