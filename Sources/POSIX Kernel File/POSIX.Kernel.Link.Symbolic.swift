@@ -45,30 +45,4 @@ extension POSIX.Kernel.Link.Symbolic {
     ) throws(ISO.`9945`.Kernel.Link.Symbolic.Error) -> String {
         try ISO.`9945`.Kernel.Link.Symbolic.readTarget(at: path)
     }
-
-    @available(*, deprecated, renamed: "target(at:bytes:)")
-    @inlinable
-    public static func withTargetBytes<R: ~Copyable>(
-        at path: borrowing Path.Borrowed,
-        _ body: (Swift.Span<Path.Char>) -> R
-    ) throws(ISO.`9945`.Kernel.Link.Symbolic.Error) -> R {
-        try target(at: path, bytes: body)
-    }
-
-    @available(*, deprecated, renamed: "target(at:string:)")
-    @inlinable
-    public static func withTarget<R: ~Copyable>(
-        at path: borrowing Path.Borrowed,
-        _ body: (borrowing String.Borrowed) -> R
-    ) throws(ISO.`9945`.Kernel.Link.Symbolic.Error) -> R {
-        try target(at: path, string: body)
-    }
-
-    @available(*, deprecated, renamed: "target(at:)")
-    @inlinable
-    public static func readTarget(
-        at path: borrowing Path.Borrowed
-    ) throws(ISO.`9945`.Kernel.Link.Symbolic.Error) -> String {
-        try target(at: path)
-    }
 }

@@ -16,10 +16,10 @@ extension POSIX.Kernel.IO.Write {
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)
+                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -31,14 +31,14 @@ extension POSIX.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
+                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
                     descriptor,
                     from: buffer,
                     at: offset
-                )
+                )))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -54,22 +54,13 @@ extension POSIX.Kernel.IO.Write {
         var written = 0
         while written < buffer.count {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
-            let n = unsafe try write(descriptor, from: remaining)
-            if n == 0 {
+            let count = Int(clamping: unsafe try write(descriptor, from: remaining))
+            if count == 0 {
 
                 throw .platform(Error::Error(code: .EIO))
             }
-            written += n
+            written += count
         }
-    }
-
-    @available(*, deprecated, renamed: "all(_:from:)")
-    @inlinable
-    public static func writeAll(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        from buffer: UnsafeRawBufferPointer
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
-        unsafe try all(descriptor, from: buffer)
     }
 }
 
@@ -79,7 +70,7 @@ extension POSIX.Kernel.IO.Write {
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift.Span<Byte>
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.IO.Write.Error) in
             unsafe try write(descriptor, from: buffer)
         }
@@ -90,7 +81,7 @@ extension POSIX.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from span: Swift.Span<Byte>,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
         try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.IO.Write.Error) in
             unsafe try pwrite(descriptor, from: buffer, at: offset)
         }
@@ -104,14 +95,5 @@ extension POSIX.Kernel.IO.Write {
         try span.withUnsafeBytes { buffer throws(ISO.`9945`.Kernel.IO.Write.Error) in
             unsafe try all(descriptor, from: buffer)
         }
-    }
-
-    @available(*, deprecated, renamed: "all(_:from:)")
-    @inlinable
-    public static func writeAll(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        from span: Swift.Span<Byte>
-    ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
-        try all(descriptor, from: span)
     }
 }

@@ -2,7 +2,8 @@
 
     import Testing
 
-    @testable import POSIX_Kernel
+    @testable import POSIX_Kernel_File
+    @testable import POSIX_Kernel_Poll
 
     #if canImport(Darwin)
         import Darwin

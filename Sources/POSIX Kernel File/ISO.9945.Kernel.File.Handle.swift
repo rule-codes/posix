@@ -34,14 +34,6 @@ extension ISO.`9945`.Kernel.File.Handle {
             written += n
         }
     }
-
-    @available(*, deprecated, renamed: "write(all:)")
-    @inlinable
-    public borrowing func writeAll(
-        from buffer: UnsafeRawBufferPointer
-    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
-        try unsafe write(all: buffer)
-    }
 }
 
 extension ISO.`9945`.Kernel.File.Handle {
@@ -54,13 +46,5 @@ extension ISO.`9945`.Kernel.File.Handle {
             (buffer: UnsafeRawBufferPointer) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) in
             try unsafe write(all: buffer)
         }
-    }
-
-    @available(*, deprecated, renamed: "write(all:)")
-    @inlinable
-    public borrowing func writeAll(
-        from span: Swift.Span<Byte>
-    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
-        try write(all: span)
     }
 }

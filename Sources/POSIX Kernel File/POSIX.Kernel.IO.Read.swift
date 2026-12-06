@@ -17,10 +17,10 @@ extension POSIX.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)
+                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -32,14 +32,14 @@ extension POSIX.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Read.pread(
+                return Cardinal(UInt(unsafe try ISO.`9945`.Kernel.IO.Read.pread(
                     descriptor,
                     into: buffer,
                     at: offset
-                )
+                )))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -51,26 +51,17 @@ extension POSIX.Kernel.IO.Read {
     public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         var totalRead = 0
         while totalRead < buffer.count {
             let remaining = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
-            let n = unsafe try read(descriptor, into: remaining)
-            if n == 0 {
+            let count = Int(clamping: unsafe try read(descriptor, into: remaining))
+            if count == 0 {
                 break
             }
-            totalRead += n
+            totalRead += count
         }
-        return totalRead
-    }
-
-    @available(*, deprecated, renamed: "all(_:into:)")
-    @inlinable
-    public static func readAll(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        into buffer: UnsafeMutableRawBufferPointer
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
-        unsafe try all(descriptor, into: buffer)
+        return Cardinal(UInt(totalRead))
     }
 }
 
@@ -80,10 +71,10 @@ extension POSIX.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into output: inout Span<Byte>.Output
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)
+                return Cardinal(UInt(try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -94,9 +85,9 @@ extension POSIX.Kernel.IO.Read {
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         try span.withUnsafeMutableBytes {
-            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int in
+            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal in
             unsafe try read(descriptor, into: buffer)
         }
     }
@@ -106,9 +97,9 @@ extension POSIX.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable,
         at offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
         try span.withUnsafeMutableBytes {
-            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Int in
+            (buffer: UnsafeMutableRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal in
             unsafe try pread(descriptor, into: buffer, at: offset)
         }
     }

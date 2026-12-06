@@ -12,14 +12,14 @@ extension POSIX.Kernel.Socket.Receive {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Receive.receive(
+                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Receive.receive(
                     descriptor,
                     into: &span,
                     options: options
-                )
+                )))
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -51,16 +51,16 @@ extension POSIX.Kernel.Socket.Receive {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into output: inout Span<Byte>.Output,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         try unsafe output.withUnsafeMutableBufferPointer {
             (
                 buffer: UnsafeMutableBufferPointer<Byte>,
                 initializedCount: inout Int
-            ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int in
+            ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal in
             let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[initializedCount...])
             var span = unsafe Span<Byte>.Mutable(_unsafeElements: free)
             let count = try receive(descriptor, into: &span, options: options)
-            initializedCount += count
+            initializedCount += Int(clamping: count)
             return count
         }
     }
@@ -93,14 +93,14 @@ extension POSIX.Kernel.Socket.Receive {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
-    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Int {
+    ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Receive.message(
+                return Cardinal(UInt(try ISO.`9945`.Kernel.Socket.Receive.message(
                     descriptor,
                     header: &header,
                     options: options
-                )
+                )))
             } catch  where error.code.isInterrupted {
                 continue
             }

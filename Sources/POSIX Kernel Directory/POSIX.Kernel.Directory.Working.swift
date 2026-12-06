@@ -15,8 +15,8 @@ extension POSIX.Kernel.Directory.Working {
     @inlinable
     public static func current(
         into buffer: UnsafeMutableBufferPointer<CChar>
-    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Int {
-        try unsafe Int(clamping: ISO.`9945`.Kernel.Directory.Working.current(into: buffer))
+    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Cardinal {
+        try unsafe ISO.`9945`.Kernel.Directory.Working.current(into: buffer)
     }
 
     /// Calls `body` with the bytes of the working directory's path.
@@ -33,22 +33,6 @@ extension POSIX.Kernel.Directory.Working {
         string body: (borrowing String.Borrowed) -> R
     ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
         try ISO.`9945`.Kernel.Directory.Working.withCurrent(body)
-    }
-
-    @available(*, deprecated, renamed: "current(bytes:)")
-    @inlinable
-    public static func withCurrentBytes<R: ~Copyable>(
-        _ body: (Swift.Span<Path.Char>) -> R
-    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
-        try current(bytes: body)
-    }
-
-    @available(*, deprecated, renamed: "current(string:)")
-    @inlinable
-    public static func withCurrent<R: ~Copyable>(
-        _ body: (borrowing String.Borrowed) -> R
-    ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> R {
-        try current(string: body)
     }
 
     @inlinable

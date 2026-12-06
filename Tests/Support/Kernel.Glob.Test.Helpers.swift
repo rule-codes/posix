@@ -3,11 +3,6 @@
     public import Path
     public import Glob
 
-    @available(*, deprecated, message: "rewrite: Path(Array($0.utf8).span)")
-    public func makePath(_ string: Swift.String) -> Path {
-        Path(Array(string.utf8).span)
-    }
-
     extension Glob {
 
         public static func match(

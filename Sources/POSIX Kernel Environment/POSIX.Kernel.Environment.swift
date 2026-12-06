@@ -40,24 +40,6 @@ extension POSIX.Kernel.Environment {
         unsafe ISO.`9945`.Kernel.Environment.withValue(name, body)
     }
 
-    @available(*, deprecated, renamed: "get(_:bytes:)")
-    @inlinable
-    public static func withValueBytes<R: ~Copyable>(
-        _ name: UnsafePointer<String.Char>,
-        _ body: (Swift.Span<String.Char>) -> R
-    ) -> R? {
-        unsafe get(name, bytes: body)
-    }
-
-    @available(*, deprecated, renamed: "get(_:string:)")
-    @inlinable
-    public static func withValue<R: ~Copyable>(
-        _ name: UnsafePointer<String.Char>,
-        _ body: (borrowing String.Borrowed) -> R
-    ) -> R? {
-        unsafe get(name, string: body)
-    }
-
     @inlinable
     public static func get(_ name: UnsafePointer<String.Char>) -> String? {
         unsafe ISO.`9945`.Kernel.Environment.get(name)
@@ -71,16 +53,6 @@ extension POSIX.Kernel.Environment {
         existing: Existing = .replaced
     ) throws(ISO.`9945`.Kernel.Environment.Error) {
         try unsafe ISO.`9945`.Kernel.Environment.set(name, to: value, existing: existing == .replaced ? .replaced : .kept)
-    }
-
-    @available(*, deprecated, message: "rewrite: set($0, to: $1, existing: $2 ? .replaced : .kept)")
-    @inlinable
-    public static func set(
-        _ name: UnsafePointer<String.Char>,
-        to value: UnsafePointer<String.Char>,
-        overwrite: Bool
-    ) throws(ISO.`9945`.Kernel.Environment.Error) {
-        try unsafe set(name, to: value, existing: overwrite ? .replaced : .kept)
     }
 
     @inlinable

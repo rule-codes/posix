@@ -2,7 +2,7 @@
 
     import Testing
 
-    @testable import POSIX_Kernel
+    @testable import POSIX_Kernel_System
 
     extension POSIX.Kernel.Resource {
         enum Test {

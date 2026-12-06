@@ -46,25 +46,6 @@ extension POSIX.Kernel.Memory.Map {
         )
     }
 
-    @available(*, deprecated, message: "rewrite: map(addr: $0, length: $1, protection: $2, descriptor: $4, offset: $5, flags: $3)")
-    public static func map(
-        addr: Memory.Address?,
-        length: Memory.Address.Count,
-        protection: Memory.Map.Protection,
-        flags: Memory.Map.Options,
-        descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
-        offset: ISO.`9945`.Kernel.File.Offset
-    ) throws(Memory.Map.Error) -> Memory.Address {
-        try map(
-            addr: addr,
-            length: length,
-            protection: protection,
-            descriptor: descriptor,
-            offset: offset,
-            flags: flags
-        )
-    }
-
     public static func unmap(
         addr: Memory.Address,
         length: Memory.Address.Count

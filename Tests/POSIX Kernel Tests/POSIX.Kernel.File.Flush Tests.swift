@@ -3,7 +3,7 @@
     import Testing
 
     import POSIX_Test_Support
-    @testable import POSIX_Kernel
+    @testable import POSIX_Kernel_File
 
     #if canImport(Darwin)
         import Darwin

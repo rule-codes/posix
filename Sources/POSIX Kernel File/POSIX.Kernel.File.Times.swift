@@ -23,22 +23,6 @@ extension POSIX.Kernel.File.Times {
         try ISO.`9945`.Kernel.File.Times.set(access: accessTime, modification: modificationTime, at: path, symbolicLink: symbolicLink == .followed ? .followed : .unfollowed)
     }
 
-    @available(*, deprecated, message: "rewrite: set(access: $0, modification: $1, at: $2, symbolicLink: $3 ? .followed : .unfollowed)")
-    @inlinable
-    public static func set(
-        access accessTime: ISO.`9945`.Kernel.Time,
-        modification modificationTime: ISO.`9945`.Kernel.Time,
-        at path: borrowing Path.Borrowed,
-        followSymlinks: Bool
-    ) throws(ISO.`9945`.Kernel.File.Times.Error) {
-        try set(
-            access: accessTime,
-            modification: modificationTime,
-            at: path,
-            symbolicLink: followSymlinks ? .followed : .unfollowed
-        )
-    }
-
     @inlinable
     public static func set(
         access accessTime: Time.Instant,

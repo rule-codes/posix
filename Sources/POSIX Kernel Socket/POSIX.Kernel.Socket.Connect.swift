@@ -52,13 +52,6 @@ extension POSIX.Kernel.Socket.Connect {
             throw .platform(Error::Error(code: code))
         }
     }
-
-    @available(*, deprecated, renamed: "wait(_:)")
-    public static func awaitCompletion(
-        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
-    ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        try wait(descriptor)
-    }
 }
 
 extension POSIX.Kernel.Socket.Connect {

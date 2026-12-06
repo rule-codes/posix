@@ -1,4 +1,4 @@
-#if Loader
+#if LoaderVocabulary
     public import ISO_9945_Loader
 
     extension POSIX {

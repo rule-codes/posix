@@ -14,11 +14,6 @@ let package = Package(
     products: [
         .library(name: "POSIX", targets: ["POSIX"]),
 
-        .library(
-            name: "POSIX Kernel",
-            targets: ["POSIX Kernel"]
-        ),
-
         .library(name: "POSIX Kernel Descriptor", targets: ["POSIX Kernel Descriptor"]),
         .library(name: "POSIX Kernel File", targets: ["POSIX Kernel File"]),
         .library(name: "POSIX Kernel Directory", targets: ["POSIX Kernel Directory"]),
@@ -33,8 +28,6 @@ let package = Package(
         .library(name: "POSIX Kernel Environment", targets: ["POSIX Kernel Environment"]),
         .library(name: "POSIX Kernel System", targets: ["POSIX Kernel System"]),
         .library(name: "POSIX Kernel Glob", targets: ["POSIX Kernel Glob"]),
-        .library(name: "POSIX Kernel Clock", targets: ["POSIX Kernel Clock"]),
-        .library(name: "POSIX Kernel Time", targets: ["POSIX Kernel Time"]),
         .library(name: "POSIX Kernel Identity", targets: ["POSIX Kernel Identity"]),
 
         .library(
@@ -48,7 +41,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym)"),
+        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym), glue to loader-vocabulary (POSIX Loader)"),
         .trait(name: "Glob", description: "Glob pattern matching over the file system (POSIX Kernel Glob)"),
     ],
     dependencies: [
@@ -69,7 +62,7 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/iso-9945",
             branch: "main",
-            traits: [.trait(name: "Loader", condition: .when(traits: ["Loader"]))]
+            traits: [.trait(name: "Loader", condition: .when(traits: ["LoaderVocabulary"]))]
         ),
     ],
     targets: [
@@ -78,6 +71,7 @@ let package = Package(
             name: "POSIX",
             dependencies: [
                 .product(name: "Error", package: "error"),
+                .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
 
                 .product(name: "ISO 9945", package: "iso-9945"),
             ]
@@ -123,8 +117,8 @@ let package = Package(
             name: "POSIX Kernel Poll",
             dependencies: [
                 .target(name: "POSIX"),
-                .target(name: "POSIX Kernel Clock"),
                 .target(name: "POSIX Kernel Descriptor"),
+                .product(name: "ISO 9945 Kernel Clock", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Poll", package: "iso-9945"),
             ]
         ),
@@ -210,50 +204,10 @@ let package = Package(
         ),
 
         .target(
-            name: "POSIX Kernel Clock",
-            dependencies: [
-                .target(name: "POSIX"),
-                .product(name: "ISO 9945 Kernel Clock", package: "iso-9945"),
-            ]
-        ),
-
-        .target(
-            name: "POSIX Kernel Time",
-            dependencies: [
-                .target(name: "POSIX"),
-                .product(name: "ISO 9945 Kernel Time", package: "iso-9945"),
-            ]
-        ),
-
-        .target(
             name: "POSIX Kernel Identity",
             dependencies: [
                 .target(name: "POSIX"),
                 .product(name: "ISO 9945 Kernel Identity", package: "iso-9945"),
-            ]
-        ),
-
-        .target(
-            name: "POSIX Kernel",
-            dependencies: [
-                .target(name: "POSIX"),
-                .target(name: "POSIX Kernel Descriptor"),
-                .target(name: "POSIX Kernel File"),
-                .target(name: "POSIX Kernel Directory"),
-                .target(name: "POSIX Kernel Lock"),
-                .target(name: "POSIX Kernel Poll"),
-                .target(name: "POSIX Kernel Socket"),
-                .target(name: "POSIX Kernel Memory"),
-                .target(name: "POSIX Kernel Signal"),
-                .target(name: "POSIX Kernel Process"),
-                .target(name: "POSIX Kernel Thread"),
-                .target(name: "POSIX Kernel Terminal"),
-                .target(name: "POSIX Kernel Environment"),
-                .target(name: "POSIX Kernel System"),
-                .target(name: "POSIX Kernel Glob"),
-                .target(name: "POSIX Kernel Clock"),
-                .target(name: "POSIX Kernel Time"),
-                .target(name: "POSIX Kernel Identity"),
             ]
         ),
 
@@ -270,8 +224,7 @@ let package = Package(
         .target(
             name: "POSIX Test Support",
             dependencies: [
-                .target(name: "POSIX Kernel"),
-                .target(name: "POSIX Loader"),
+                .target(name: "POSIX Kernel Glob"),
             ],
             path: "Tests/Support"
         ),
@@ -279,7 +232,10 @@ let package = Package(
         .testTarget(
             name: "POSIX Kernel Tests",
             dependencies: [
-                .target(name: "POSIX Kernel"),
+                .target(name: "POSIX Kernel File"),
+                .target(name: "POSIX Kernel Glob"),
+                .target(name: "POSIX Kernel Poll"),
+                .target(name: "POSIX Kernel System"),
                 .target(name: "POSIX Test Support"),
             ]
         ),

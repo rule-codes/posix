@@ -41,14 +41,4 @@ extension POSIX.Kernel.File.Open {
             }
         }
     }
-
-    @available(*, deprecated, message: "rewrite: open(path: $0, mode: $1, permissions: $3, options: $2)")
-    public static func open(
-        path: borrowing Path.Borrowed,
-        mode: ISO.`9945`.Kernel.File.Open.Mode,
-        options: ISO.`9945`.Kernel.File.Open.Options,
-        permissions: ISO.`9945`.Kernel.File.Permissions
-    ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
-        try open(path: path, mode: mode, permissions: permissions, options: options)
-    }
 }
