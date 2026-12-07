@@ -62,7 +62,7 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/iso-9945",
             branch: "main",
-            traits: [.trait(name: "Loader", condition: .when(traits: ["LoaderVocabulary"]))]
+            traits: ["File", "Socket", "Directory", "Environment", "Lock", "Clock", "Terminal", .trait(name: "LoaderVocabulary", condition: .when(traits: ["LoaderVocabulary"]))]
         ),
     ],
     targets: [
