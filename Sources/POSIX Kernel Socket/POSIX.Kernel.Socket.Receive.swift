@@ -16,10 +16,10 @@ extension POSIX.Kernel.Socket.Receive {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
                 return try ISO.`9945`.Kernel.Socket.Receive.receive(
-                            descriptor,
-                            into: &span,
-                            options: options
-                        )
+                    descriptor,
+                    into: &span,
+                    options: options
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -97,10 +97,10 @@ extension POSIX.Kernel.Socket.Receive {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
                 return try ISO.`9945`.Kernel.Socket.Receive.message(
-                            descriptor,
-                            header: &header,
-                            options: options
-                        )
+                    descriptor,
+                    header: &header,
+                    options: options
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }

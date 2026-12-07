@@ -35,10 +35,10 @@ extension POSIX.Kernel.IO.Write {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
                 return unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
-                            descriptor,
-                            from: buffer,
-                            at: offset
-                        )
+                    descriptor,
+                    from: buffer,
+                    at: offset
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }

@@ -15,10 +15,10 @@ extension POSIX.Kernel.Socket.Send {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
                 return try ISO.`9945`.Kernel.Socket.Send.send(
-                            descriptor,
-                            from: span,
-                            options: options
-                        )
+                    descriptor,
+                    from: span,
+                    options: options
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -35,12 +35,12 @@ extension POSIX.Kernel.Socket.Send {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
                 return try ISO.`9945`.Kernel.Socket.Send.to(
-                            descriptor,
-                            from: span,
-                            address: address,
-                            addressLength: addressLength,
-                            options: options
-                        )
+                    descriptor,
+                    from: span,
+                    address: address,
+                    addressLength: addressLength,
+                    options: options
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
@@ -55,10 +55,10 @@ extension POSIX.Kernel.Socket.Send {
         while true {
             do throws(ISO.`9945`.Kernel.Socket.Error) {
                 return try ISO.`9945`.Kernel.Socket.Send.message(
-                            descriptor,
-                            header: &header,
-                            options: options
-                        )
+                    descriptor,
+                    header: &header,
+                    options: options
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }

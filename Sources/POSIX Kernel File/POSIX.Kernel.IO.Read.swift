@@ -36,10 +36,10 @@ extension POSIX.Kernel.IO.Read {
         while true {
             do throws(ISO.`9945`.Kernel.IO.Read.Error) {
                 return unsafe try ISO.`9945`.Kernel.IO.Read.pread(
-                            descriptor,
-                            into: buffer,
-                            at: offset
-                        )
+                    descriptor,
+                    into: buffer,
+                    at: offset
+                )
             } catch  where error.code.isInterrupted {
                 continue
             }
