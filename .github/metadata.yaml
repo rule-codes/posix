@@ -10,4 +10,4 @@ socialPreview:
 readme:
   family: E
 platforms: apple,linux
-layer: compositions
+class: composition
