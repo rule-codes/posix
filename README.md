@@ -1,6 +1,6 @@
 # posix
 
-Use this package when you make POSIX system calls from Swift and want calls that a signal interrupts to be finished for you. Start from `POSIX.Kernel`, through the `POSIX Kernel` product or one of its per-area products such as `POSIX Kernel File` or `POSIX Kernel Socket`. For dynamic library loading, start from `POSIX.Loader.Library`. If you want every call made exactly once, with `EINTR` handed back to you, use the `` ISO.`9945`.Kernel `` types from swift-iso-9945 directly.
+Use this package when you make POSIX system calls from Swift and want calls that a signal interrupts to be finished for you. Start from `POSIX.Kernel`, through the `POSIX Kernel` product or one of its per-area products such as `POSIX Kernel File` or `POSIX Kernel Socket`. For dynamic library loading, start from `POSIX.Loader.Library`. If you want every call made exactly once, with `EINTR` handed back to you, use the `` ISO.`9945`.Kernel `` types from iso-9945 directly.
 
 ## Laws
 
