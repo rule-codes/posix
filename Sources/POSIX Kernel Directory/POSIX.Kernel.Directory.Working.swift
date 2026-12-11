@@ -13,13 +13,14 @@ extension POSIX.Kernel.Directory.Working {
 extension POSIX.Kernel.Directory.Working {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func current(
         into buffer: UnsafeMutableBufferPointer<CChar>
     ) throws(ISO.`9945`.Kernel.Directory.Working.Error) -> Cardinal {
         try unsafe ISO.`9945`.Kernel.Directory.Working.current(into: buffer)
     }
 
-    /// Calls `body` with the bytes of the working directory's path.
     @inlinable
     public static func current<R: ~Copyable>(
         bytes body: (Swift.Span<Path.Char>) -> R
@@ -27,7 +28,6 @@ extension POSIX.Kernel.Directory.Working {
         try ISO.`9945`.Kernel.Directory.Working.withCurrentBytes(body)
     }
 
-    /// Calls `body` with the working directory's path, borrowed as a string.
     @inlinable
     public static func current<R: ~Copyable>(
         string body: (borrowing String.Borrowed) -> R

@@ -20,7 +20,6 @@ extension POSIX.Kernel.Link.Symbolic {
         try ISO.`9945`.Kernel.Link.Symbolic.create(target: target, at: linkPath)
     }
 
-    /// Calls `body` with the bytes of the link's target.
     @inlinable
     public static func target<R: ~Copyable>(
         at path: borrowing Path.Borrowed,
@@ -29,7 +28,6 @@ extension POSIX.Kernel.Link.Symbolic {
         try ISO.`9945`.Kernel.Link.Symbolic.withTargetBytes(at: path, body)
     }
 
-    /// Calls `body` with the link's target, borrowed as a string.
     @inlinable
     public static func target<R: ~Copyable>(
         at path: borrowing Path.Borrowed,
@@ -38,7 +36,6 @@ extension POSIX.Kernel.Link.Symbolic {
         try ISO.`9945`.Kernel.Link.Symbolic.withTarget(at: path, body)
     }
 
-    /// The link's target.
     @inlinable
     public static func target(
         at path: borrowing Path.Borrowed

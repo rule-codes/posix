@@ -12,7 +12,6 @@ extension POSIX.Kernel.File.Times {
 
 extension POSIX.Kernel.File.Times {
 
-    /// Sets the times of the file at `path`; of the link itself when `symbolicLink` is `.unfollowed`.
     @inlinable
     public static func set(
         access accessTime: Time.Instant,

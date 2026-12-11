@@ -2,7 +2,6 @@ public import ISO_9945_Kernel_Memory
 
 extension POSIX.Kernel.Memory.Lock {
 
-    /// Every page of the process's address space: `mlockall` and `munlockall`.
     public enum All: Sendable {}
 }
 

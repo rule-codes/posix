@@ -30,7 +30,6 @@ extension POSIX.Kernel.Socket.Connect {
         }
     }
 
-    /// Waits until the descriptor is writable, then throws the connection's error, if any.
     public static func wait(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(ISO.`9945`.Kernel.Socket.Error) {

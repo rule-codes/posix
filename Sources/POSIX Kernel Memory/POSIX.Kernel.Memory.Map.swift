@@ -95,6 +95,8 @@ extension POSIX.Kernel.Memory.Map {
 extension POSIX.Kernel.Memory.Map {
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func advise(
         addr: UnsafeMutableRawPointer,
         length: Memory.Address.Count,
@@ -104,6 +106,8 @@ extension POSIX.Kernel.Memory.Map {
     }
 
     @unsafe
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func advise(
         addr: UnsafeRawPointer,
         length: Memory.Address.Count,

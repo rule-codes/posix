@@ -12,7 +12,6 @@ extension POSIX.Kernel.File.Control {
 
 extension POSIX.Kernel.File.Control {
 
-    /// Sets or clears `O_NONBLOCK` on the descriptor.
     @inlinable
     public static func set(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,

@@ -22,8 +22,9 @@ extension POSIX.Kernel.Environment {
         ISO.`9945`.Kernel.Environment.entries()
     }
 
-    /// Calls `body` with the bytes of the variable's value; `nil` when the variable is not set.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func get<R: ~Copyable>(
         _ name: UnsafePointer<String.Char>,
         bytes body: (Swift.Span<String.Char>) -> R
@@ -31,8 +32,9 @@ extension POSIX.Kernel.Environment {
         unsafe ISO.`9945`.Kernel.Environment.withValueBytes(name, body)
     }
 
-    /// Calls `body` with the variable's value, borrowed as a string; `nil` when the variable is not set.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func get<R: ~Copyable>(
         _ name: UnsafePointer<String.Char>,
         string body: (borrowing String.Borrowed) -> R
@@ -41,12 +43,15 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func get(_ name: UnsafePointer<String.Char>) -> String? {
         unsafe ISO.`9945`.Kernel.Environment.get(name)
     }
 
-    /// Sets the variable; an existing value is replaced, or kept when `existing` is `.kept`.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func set(
         _ name: UnsafePointer<String.Char>,
         to value: UnsafePointer<String.Char>,
@@ -56,6 +61,8 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func unset(
         _ name: UnsafePointer<String.Char>
     ) throws(ISO.`9945`.Kernel.Environment.Error) {

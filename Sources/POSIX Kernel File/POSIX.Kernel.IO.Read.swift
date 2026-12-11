@@ -14,6 +14,8 @@ extension POSIX.Kernel.IO.Read {
 extension POSIX.Kernel.IO.Read {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func read(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
@@ -28,6 +30,8 @@ extension POSIX.Kernel.IO.Read {
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func pread(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer,
@@ -46,8 +50,9 @@ extension POSIX.Kernel.IO.Read {
         }
     }
 
-    /// Reads until `buffer` is full or the end of the file, and returns the number of bytes read.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer

@@ -35,6 +35,8 @@ extension POSIX.Kernel.File.Move {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func move(
         from oldPath: UnsafePointer<Path.Char>,
         to newPath: UnsafePointer<Path.Char>
@@ -55,6 +57,8 @@ extension POSIX.Kernel.File.Move {
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func move(
         from oldDescriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         oldPath: UnsafePointer<Path.Char>,

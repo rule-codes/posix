@@ -13,6 +13,8 @@ extension POSIX.Kernel.IO.Write {
 extension POSIX.Kernel.IO.Write {
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func write(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
@@ -27,6 +29,8 @@ extension POSIX.Kernel.IO.Write {
     }
 
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func pwrite(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer,
@@ -45,8 +49,9 @@ extension POSIX.Kernel.IO.Write {
         }
     }
 
-    /// Writes every byte of `buffer`, and throws `EIO` when a write makes no progress.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func all(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer

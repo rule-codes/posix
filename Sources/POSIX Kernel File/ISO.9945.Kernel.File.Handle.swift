@@ -3,8 +3,9 @@ internal import ISO_9945_Kernel_File
 
 extension ISO.`9945`.Kernel.File.Handle {
 
-    /// Writes every byte of `buffer`; an interrupted write is thrown as `.right(.occurred)`.
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public borrowing func write(
         all buffer: UnsafeRawBufferPointer
     ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {

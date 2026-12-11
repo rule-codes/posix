@@ -14,6 +14,8 @@ extension POSIX.Kernel.Memory.Lock {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func lock(
         address: UnsafeRawPointer,
         length: Memory.Address.Count
@@ -23,6 +25,8 @@ extension POSIX.Kernel.Memory.Lock {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func unlock(
         address: UnsafeRawPointer,
         length: Memory.Address.Count
