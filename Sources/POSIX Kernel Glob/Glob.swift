@@ -4,6 +4,7 @@
     internal import ISO_9945_Kernel_Directory
     @_spi(Syscall) internal import ISO_9945_Kernel_File
     public import Path
+    public import String
 
     extension Glob {
 
@@ -351,7 +352,6 @@
             )
         }
 
-        /// The slant to put between `base` and a name, or `nil` when `base` already ends in one.
         private static func separator(after base: borrowing Path) -> Path.Char? {
             let count = base.count
             let endsWithSlant = unsafe count > 0 && base.view.pointer[count - 1] == ASCII.Character.Graphic.slant

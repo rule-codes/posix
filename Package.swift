@@ -46,6 +46,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
+        .package(url: "https://github.com/rule-codes/string", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/error",
             branch: "main"
@@ -194,6 +195,7 @@ let package = Package(
         .target(
             name: "POSIX Kernel Glob",
             dependencies: [
+                .product(name: "String", package: "string"),
                 .target(name: "POSIX"),
                 .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
