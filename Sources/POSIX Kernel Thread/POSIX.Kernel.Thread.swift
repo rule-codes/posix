@@ -7,6 +7,11 @@ extension POSIX.Kernel {
 
 extension POSIX.Kernel.Thread {
 
+    public typealias Attributes = ISO.`9945`.Kernel.Thread.Attributes
+}
+
+extension POSIX.Kernel.Thread {
+
     public typealias Condition = ISO.`9945`.Kernel.Thread.Condition
 }
 
@@ -32,11 +37,17 @@ extension POSIX.Kernel.Thread {
 
 extension POSIX.Kernel.Thread {
 
+    public typealias Scheduling = ISO.`9945`.Kernel.Thread.Scheduling
+}
+
+extension POSIX.Kernel.Thread {
+
     @inlinable
     public static func create(
+        _ attributes: ISO.`9945`.Kernel.Thread.Attributes = ISO.`9945`.Kernel.Thread.Attributes(),
         _ body: @escaping @Sendable () -> Void
     ) throws(ISO.`9945`.Kernel.Thread.Error) -> ISO.`9945`.Kernel.Thread.Handle {
-        try ISO.`9945`.Kernel.Thread.create(body)
+        try ISO.`9945`.Kernel.Thread.create(attributes, body)
     }
 }
 
