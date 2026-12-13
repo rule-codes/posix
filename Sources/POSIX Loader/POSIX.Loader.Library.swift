@@ -1,6 +1,6 @@
 #if LoaderVocabulary
     public import ISO_9945_Loader
-    public import Loader_Vocabulary
+    public import Loader
 
     extension POSIX.Loader {
 

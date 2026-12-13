@@ -41,7 +41,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym), glue to loader-vocabulary (POSIX Loader)"),
+        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym), glue to loader (POSIX Loader)"),
         .trait(name: "Glob", description: "Glob pattern matching over the file system (POSIX Kernel Glob)"),
     ],
     dependencies: [
@@ -52,7 +52,7 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/loader-vocabulary",
+            url: "https://github.com/rule-codes/loader",
             branch: "main"
         ),
         .package(
@@ -219,7 +219,7 @@ let package = Package(
                 .target(name: "POSIX"),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Loader", package: "iso-9945"),
-                .product(name: "Loader Vocabulary", package: "loader-vocabulary"),
+                .product(name: "Loader", package: "loader"),
             ]
         ),
 
