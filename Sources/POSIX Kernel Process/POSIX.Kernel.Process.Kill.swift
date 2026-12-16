@@ -15,3 +15,11 @@ extension POSIX.Kernel.Process.Kill {
         try ISO.`9945`.Kernel.Process.Kill.kill(process, signal)
     }
 }
+
+extension POSIX.Kernel.Process.Kill {
+
+    @inlinable
+    public static func exists(_ process: ISO.`9945`.Kernel.Process.ID) -> Bool {
+        ISO.`9945`.Kernel.Process.Kill.exists(process)
+    }
+}

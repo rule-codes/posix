@@ -19,3 +19,8 @@ extension POSIX.Kernel.Process {
 
     public typealias Status = ISO.`9945`.Kernel.Process.Status
 }
+
+extension POSIX.Kernel.Process {
+
+    public static var current: ID { ID.current }
+}

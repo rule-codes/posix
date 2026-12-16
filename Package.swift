@@ -256,6 +256,13 @@ let package = Package(
         ),
 
         .testTarget(
+            name: "POSIX Kernel Process Tests",
+            dependencies: [
+                .target(name: "POSIX Kernel Process")
+            ]
+        ),
+
+        .testTarget(
             name: "POSIX Kernel System Tests",
             dependencies: [
                 .target(name: "POSIX Kernel System")
