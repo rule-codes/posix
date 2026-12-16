@@ -41,7 +41,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "LoaderVocabulary", description: "Dynamic library loader (dlopen/dlsym), glue to loader (POSIX Loader)"),
+        .trait(name: "Loader", description: "Dynamic library loader (dlopen/dlsym), glue to loader (POSIX Loader)"),
         .trait(name: "Glob", description: "Glob pattern matching over the file system (POSIX Kernel Glob)"),
     ],
     dependencies: [
@@ -63,7 +63,7 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/iso-9945",
             branch: "main",
-            traits: ["File", "Socket", "Directory", "Environment", "Lock", "Clock", "Terminal", .trait(name: "LoaderVocabulary", condition: .when(traits: ["LoaderVocabulary"]))]
+            traits: ["File", "Socket", "Directory", "Environment", "Lock", "Clock", "Terminal", .trait(name: "Loader", condition: .when(traits: ["Loader"]))]
         ),
     ],
     targets: [

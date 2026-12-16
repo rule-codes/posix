@@ -1,4 +1,4 @@
-#if LoaderVocabulary
+#if Loader
     public import ISO_9945_Loader
     public import Loader
 
