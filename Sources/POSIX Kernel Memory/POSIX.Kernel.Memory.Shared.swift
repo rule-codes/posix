@@ -18,8 +18,6 @@ extension POSIX.Kernel.Memory.Shared {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func open(
         name: UnsafePointer<CChar>,
         access: Memory.Shared.Access,
@@ -36,8 +34,6 @@ extension POSIX.Kernel.Memory.Shared {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
     public static func unlink(name: UnsafePointer<CChar>) throws(Memory.Shared.Error) {
         try unsafe Memory.Shared.unlink(name: name)
     }

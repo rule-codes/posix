@@ -4,8 +4,7 @@ internal import ISO_9945_Kernel_File
 extension ISO.`9945`.Kernel.File.Handle {
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public borrowing func write(
         all buffer: UnsafeRawBufferPointer
     ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {

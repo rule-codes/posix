@@ -23,8 +23,7 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public static func get<R: ~Copyable>(
         _ name: UnsafePointer<String.Char>,
         bytes body: (Swift.Span<String.Char>) -> R
@@ -33,8 +32,7 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public static func get<R: ~Copyable>(
         _ name: UnsafePointer<String.Char>,
         string body: (borrowing String.Borrowed) -> R
@@ -43,15 +41,13 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public static func get(_ name: UnsafePointer<String.Char>) -> String? {
         unsafe ISO.`9945`.Kernel.Environment.get(name)
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public static func set(
         _ name: UnsafePointer<String.Char>,
         to value: UnsafePointer<String.Char>,
@@ -61,8 +57,7 @@ extension POSIX.Kernel.Environment {
     }
 
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: this declaration binds a POSIX call whose C signature takes a pointer; the caller owns that memory and keeps it valid for the call.
+    @unsafe
     public static func unset(
         _ name: UnsafePointer<String.Char>
     ) throws(ISO.`9945`.Kernel.Environment.Error) {
