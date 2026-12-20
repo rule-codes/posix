@@ -9,10 +9,6 @@
             let path = unsafe Swift.String(
                 cString: UnsafeRawPointer(pathView.pointer).assumingMemoryBound(to: CChar.self)
             )
-            self.init(from: error, path: path)
-        }
-
-        init(from error: ISO.`9945`.Kernel.Directory.Error, path: Swift.String) {
             switch error {
             case .permission:
                 self = .accessDenied(path: path)
