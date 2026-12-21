@@ -103,7 +103,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match simple wildcard pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -117,7 +117,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match question mark wildcard`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -131,7 +131,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match literal pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -144,7 +144,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match with path segments`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -159,7 +159,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match returns empty for no matches`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -173,7 +173,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match double star recursive`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -188,7 +188,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match double star finds all md files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -205,7 +205,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match character class`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -221,7 +221,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Dotfiles explicit policy excludes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -235,7 +235,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Dotfiles always policy includes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -249,7 +249,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Dotfiles never policy excludes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -262,7 +262,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Explicit dotfile pattern matches hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -276,7 +276,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Deterministic ordering sorts results`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -289,7 +289,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Case insensitive matching`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
 
@@ -307,7 +307,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match with exclusion pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -326,7 +326,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Exclude pattern handles directory names containing spaces`() throws {
 
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
@@ -359,7 +359,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Exclude pattern with trailing doublestar excludes files inside (no space control)`()
             throws
         {
@@ -389,7 +389,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match with multiple include patterns`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -409,7 +409,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match non-existent directory throws notFound`() throws {
             let pattern = try Glob.Pattern("*.txt")
 
@@ -421,7 +421,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match with skip error policy continues on error`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -440,7 +440,7 @@
     }
 
     extension Glob.Test.`Edge Case` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match empty pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 let pattern = try Glob.Pattern("")
@@ -452,7 +452,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Match pattern with only star`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)

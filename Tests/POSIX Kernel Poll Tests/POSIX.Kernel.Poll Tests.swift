@@ -99,7 +99,7 @@
 
     extension POSIX.Kernel.Poll.Test.`Edge Case` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `poll with timeout returns near deadline despite repeated EINTR`() throws {
             let descriptors = try POSIX.Kernel.Pipe.pipe()
 
