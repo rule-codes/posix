@@ -1,4 +1,5 @@
 public import ISO_9945_Kernel_Environment
+public import String
 
 extension POSIX.Kernel {
 

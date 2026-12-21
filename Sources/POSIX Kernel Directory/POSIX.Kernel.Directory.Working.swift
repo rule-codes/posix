@@ -1,4 +1,5 @@
 public import ISO_9945_Kernel_Directory
+public import String
 
 extension POSIX.Kernel.Directory {
 
