@@ -31,13 +31,13 @@ extension POSIX.Kernel.Poll {
             }
         }
 
-        let start = Clock.Continuous.now
+        let start = Clock.Monotonic.now
         var remaining = timeout
         while true {
             do throws(Error::Error) {
                 return try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: remaining)
             } catch  where error.code.isInterrupted {
-                let elapsedMilliseconds = UInt64((Clock.Continuous.now.offset - start.offset) / .milliseconds(1))
+                let elapsedMilliseconds = UInt64((Clock.Monotonic.now.offset - start.offset) / .milliseconds(1))
                 guard elapsedMilliseconds < UInt64(timeout) else {
                     return .zero
                 }
