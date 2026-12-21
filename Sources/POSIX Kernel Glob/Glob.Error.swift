@@ -2,6 +2,7 @@
     internal import ISO_9945_Kernel_Directory
     internal import Glob
     internal import Path
+    internal import String
 
     extension Glob.Error {
 
