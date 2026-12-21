@@ -195,13 +195,13 @@ let package = Package(
         .target(
             name: "POSIX Kernel Glob",
             dependencies: [
-                .product(name: "String", package: "string"),
+                .product(name: "String", package: "string", condition: .when(traits: ["Glob"])),
                 .target(name: "POSIX"),
-                .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Directory", package: "iso-9945", condition: .when(traits: ["Glob"])),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["Glob"])),
 
-                .product(name: "ISO 9945 Glob", package: "iso-9945"),
-                .product(name: "Glob", package: "glob"),
+                .product(name: "ISO 9945 Glob", package: "iso-9945", condition: .when(traits: ["Glob"])),
+                .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),
             ]
         ),
 
@@ -217,9 +217,9 @@ let package = Package(
             name: "POSIX Loader",
             dependencies: [
                 .target(name: "POSIX"),
-                .product(name: "ISO 9945", package: "iso-9945"),
-                .product(name: "ISO 9945 Loader", package: "iso-9945"),
-                .product(name: "Loader", package: "loader"),
+                .product(name: "ISO 9945", package: "iso-9945", condition: .when(traits: ["Loader"])),
+                .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
+                .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
             ]
         ),
 
