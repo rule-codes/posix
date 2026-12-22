@@ -5,11 +5,7 @@
     @testable import POSIX_Kernel_File
     @testable import POSIX_Kernel_Poll
 
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #endif
+    import ISO_9945_C_Library
 
     extension POSIX.Kernel.Poll {
         enum Test {

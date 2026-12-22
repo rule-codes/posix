@@ -233,6 +233,7 @@ let package = Package(
         .testTarget(
             name: "POSIX Kernel File Tests",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel File"),
                 .target(name: "POSIX Test Support"),
             ]
@@ -241,6 +242,7 @@ let package = Package(
         .testTarget(
             name: "POSIX Kernel Glob Tests",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel Glob"),
                 .target(name: "POSIX Test Support"),
             ]
@@ -249,6 +251,7 @@ let package = Package(
         .testTarget(
             name: "POSIX Kernel Poll Tests",
             dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel File"),
                 .target(name: "POSIX Kernel Poll"),
             ]
