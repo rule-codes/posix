@@ -83,7 +83,6 @@ let package = Package(
             dependencies: [
                 .target(name: "POSIX"),
                 .product(name: "Error", package: "error"),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
             ]
         ),
 
