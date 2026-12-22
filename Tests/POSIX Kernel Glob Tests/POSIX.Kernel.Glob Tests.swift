@@ -461,4 +461,28 @@
         }
     }
 
+    extension Glob.Test.`Edge Case` {
+        @Test
+        func `an entry of unknown type is a directory through a link only when links are followed`() throws {
+            var template = Array("/tmp/glob-link-XXXXXX".utf8CString)
+            let made = template.withUnsafeMutableBufferPointer { unsafe mkdtemp($0.baseAddress!) != nil }
+            try #require(made)
+            let root = Swift.String(decoding: template.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+            defer { removeDirectoryRecursively(root) }
+            try #require(unsafe symlink(root, root + "/link") == 0)
+            let directory = Path(Array(root.utf8).span)
+            let link = Path(Array((root + "/link").utf8).span)
+            let missing = Path(Array((root + "/missing").utf8).span)
+
+            let plain = Glob.isDirectory(directory.view, followSymlinks: false)
+            let followed = Glob.isDirectory(link.view, followSymlinks: true)
+            let unfollowed = Glob.isDirectory(link.view, followSymlinks: false)
+            let absent = Glob.isDirectory(missing.view, followSymlinks: true)
+            #expect(plain)
+            #expect(followed)
+            #expect(!unfollowed)
+            #expect(!absent)
+        }
+    }
+
 #endif

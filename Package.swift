@@ -231,6 +231,14 @@ let package = Package(
         ),
 
         .testTarget(
+            name: "POSIX Kernel Descriptor Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Descriptor"),
+            ]
+        ),
+
+        .testTarget(
             name: "POSIX Kernel File Tests",
             dependencies: [
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),

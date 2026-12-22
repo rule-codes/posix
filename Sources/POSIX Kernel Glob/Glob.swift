@@ -307,7 +307,7 @@
             }
         }
 
-        private static func isDirectory(_ path: borrowing Path.Borrowed, followSymlinks: Bool) -> Bool {
+        static func isDirectory(_ path: borrowing Path.Borrowed, followSymlinks: Bool) -> Bool {
             let stats: ISO.`9945`.Kernel.File.Stats?
             do throws(ISO.`9945`.Kernel.File.Stats.Error) {
                 stats =
