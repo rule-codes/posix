@@ -32,3 +32,21 @@ extension POSIX.Kernel.Process.Wait {
         }
     }
 }
+
+extension POSIX.Kernel.Process.Wait {
+
+    @discardableResult
+    @inlinable
+    public static func exit(
+        of process: ISO.`9945`.Kernel.Process.ID,
+        options: ISO.`9945`.Kernel.Process.Wait.Options = []
+    ) throws(ISO.`9945`.Kernel.Process.Error) -> Bool {
+        while true {
+            do throws(ISO.`9945`.Kernel.Process.Error) {
+                return try ISO.`9945`.Kernel.Process.Wait.exit(of: process, options: options)
+            } catch  where error.code.isInterrupted {
+                continue
+            }
+        }
+    }
+}
