@@ -57,7 +57,7 @@
             }
         }
 
-        @Test(.enabled(if: unsafe getenv("CI") != nil))
+        @Test(.disabled(if: unsafe getenv("CLAUDE_CODE_REMOTE") != nil))
         func `memory is locked and unlocked, one range and all of it where the limit allows`() throws {
             let region = try POSIX.Kernel.Memory.Map.Anonymous.map(length: page)
             let address = unsafe UnsafeRawPointer(bitPattern: region.base.bitPattern)!

@@ -6,7 +6,7 @@
     import POSIX_Kernel_Signal
     import Testing
 
-    @Suite(.enabled(if: unsafe getenv("CI") != nil))
+    @Suite(.disabled(if: unsafe getenv("CLAUDE_CODE_REMOTE") != nil))
     struct `POSIX.Kernel.Signal Tests` {
         @Test
         func `an action that was set is the one read back`() throws {
