@@ -1,0 +1,37 @@
+#if !os(Windows)
+
+    import ISO_9945_Kernel_Thread
+    import POSIX_Kernel_Thread
+    import Synchronization
+    import Testing
+
+    private final class Flag: Sendable {
+        let value = Atomic<Bool>(false)
+    }
+
+    @Suite
+    struct `POSIX.Kernel.Thread Tests` {
+        @Test
+        func `a created thread runs its body before join returns`() throws {
+            let flag = Flag()
+            let handle = try POSIX.Kernel.Thread.create {
+                POSIX.Kernel.Thread.yield()
+                flag.value.store(true, ordering: .sequentiallyConsistent)
+            }
+            try handle.join()
+
+            let ran = flag.value.load(ordering: .sequentiallyConsistent)
+            #expect(ran)
+        }
+
+        @Test
+        func `sleep lasts at least the duration`() {
+            let clock = ContinuousClock()
+            let start = clock.now
+            POSIX.Kernel.Thread.sleep(.milliseconds(20))
+
+            #expect(start.duration(to: clock.now) >= .milliseconds(20))
+        }
+    }
+
+#endif

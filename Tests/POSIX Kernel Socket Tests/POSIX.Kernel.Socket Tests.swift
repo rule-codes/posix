@@ -1,0 +1,130 @@
+#if !os(Windows)
+
+    import Error
+    import ISO_9945
+    import ISO_9945_C_Library
+    import ISO_9945_Kernel_Socket
+    import ISO_9945_Kernel_Socket_Address
+    import POSIX_Kernel_Socket
+    import Testing
+
+    private typealias Socket = POSIX.Kernel.Socket
+
+    private let payload: [Byte] = [1, 2, 3].map { Byte(bitPattern: UInt8($0)) }
+
+    private func listener() throws -> ISO.`9945`.Kernel.Descriptor {
+        let listener = try Socket.Create.create(domain: .inet, kind: .stream)
+        try Socket.Bind.bind(listener, address: Socket.Address.IPv4.loopback(port: 0))
+        try Socket.Listen.listen(listener, backlog: 1)
+        return listener
+    }
+
+    @Suite
+    struct `POSIX.Kernel.Socket Tests` {
+        @Test
+        func `bytes sent over an accepted connection are received`() throws {
+            let listening = try listener()
+            let local = try Socket.Name.local(listening)
+            let client = try Socket.Create.create(domain: .inet, kind: .stream)
+            try POSIX.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
+            let accepted = try POSIX.Kernel.Socket.Accept.accept(listening)
+            try POSIX.Kernel.Socket.Connect.finish(client)
+
+            #expect(try POSIX.Kernel.Socket.Send.send(client, from: payload.span) == 3)
+            var first = [Byte](repeating: Byte(bitPattern: 0), count: 3)
+            var target = first.mutableSpan
+            #expect(try POSIX.Kernel.Socket.Receive.receive(accepted.descriptor, into: &target) == 3)
+            #expect(first == payload)
+
+            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            let second = try [Byte](capacity: 3) { output throws(ISO.`9945`.Kernel.Socket.Error) in
+                _ = try POSIX.Kernel.Socket.Receive.receive(accepted.descriptor, into: &output)
+            }
+            #expect(second == payload)
+        }
+
+        @Test
+        func `the typed IPv4 connect and the started connect reach a listener`() throws {
+            let listening = try listener()
+            let local = try Socket.Name.local(listening)
+            let port = try #require(local.address.ipv4?.port)
+            let typed = try Socket.Create.create(domain: .inet, kind: .stream)
+            try POSIX.Kernel.Socket.Connect.connect(typed, address: Socket.Address.IPv4.loopback(port: port))
+            #expect(try Socket.Name.peer(typed).address.ipv4?.port == port)
+
+            let started = try Socket.Create.create(domain: .inet, kind: .stream)
+            _ = try POSIX.Kernel.Socket.Connect.start(started, address: local.address, length: local.length)
+            try POSIX.Kernel.Socket.Connect.wait(started)
+            try POSIX.Kernel.Socket.Connect.finish(started)
+            #expect(try Socket.Name.peer(started).address.ipv4?.port == port)
+        }
+
+        @Test
+        func `the typed Unix connect reaches a listener and the IPv6 one passes a refusal on`() throws {
+            let refusing = try Socket.Create.create(domain: .inet, kind: .stream)
+            #expect(throws: Socket.Error.self) {
+                try POSIX.Kernel.Socket.Connect.connect(refusing, address: Socket.Address.IPv6.loopback(port: 1))
+            }
+
+            let path = "/tmp/posix-socket-\(getpid())"
+            let unix = try Socket.Address.Unix(path: .init(path))
+            let server = try Socket.Create.create(domain: .unix, kind: .stream)
+            try Socket.Bind.bind(server, address: unix)
+            try Socket.Listen.listen(server, backlog: 1)
+            let client = try Socket.Create.create(domain: .unix, kind: .stream)
+            try POSIX.Kernel.Socket.Connect.connect(client, address: unix)
+            #expect(try Socket.Name.peer(client).address.unix?.path.description == path)
+        }
+
+        @Test
+        func `a started connect passes a refusal on`() throws {
+            let bound = try Socket.Create.create(domain: .inet, kind: .stream)
+            try Socket.Bind.bind(bound, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(bound)
+            let client = try Socket.Create.create(domain: .inet, kind: .stream)
+
+            #expect(throws: Socket.Error.self) {
+                _ = try POSIX.Kernel.Socket.Connect.start(client, address: local.address, length: local.length)
+            }
+        }
+
+        @Test
+        func `a datagram sent to an address is received with its sender`() throws {
+            let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(receiver, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(receiver)
+            let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(sender, address: Socket.Address.IPv4.loopback(port: 0))
+            let from = try #require(try Socket.Name.local(sender).address.ipv4?.port)
+
+            #expect(try POSIX.Kernel.Socket.Send.to(sender, from: payload.span, address: local.address, addressLength: local.length) == 3)
+            var first = [Byte](repeating: Byte(bitPattern: 0), count: 3)
+            var target = first.mutableSpan
+            let received = try POSIX.Kernel.Socket.Receive.from(receiver, into: &target)
+            #expect(received.address.ipv4?.port == from)
+            #expect(first == payload)
+
+            _ = try POSIX.Kernel.Socket.Send.to(sender, from: payload.span, address: local.address, addressLength: local.length)
+            var sender2: Socket.Address.Storage?
+            let second = try [Byte](capacity: 3) { output throws(ISO.`9945`.Kernel.Socket.Error) in
+                sender2 = try POSIX.Kernel.Socket.Receive.from(receiver, into: &output).address
+            }
+            #expect(second == payload)
+            #expect(sender2?.ipv4?.port == from)
+        }
+
+        @Test
+        func `a message without a destination is refused and a message not yet sent is not received`() throws {
+            let socket = try Socket.Create.create(domain: .inet, kind: .datagram)
+            var header = ISO.`9945`.Kernel.Socket.Message.Header()
+
+            #expect(throws: Socket.Error.self) {
+                _ = try POSIX.Kernel.Socket.Send.message(socket, header: &header)
+            }
+            #expect(throws: Socket.Error.self) {
+                _ = try POSIX.Kernel.Socket.Receive.message(socket, header: &header, options: .dontWait)
+            }
+        }
+    }
+
+#endif

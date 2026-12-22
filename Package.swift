@@ -244,6 +244,7 @@ let package = Package(
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel File"),
                 .target(name: "POSIX Test Support"),
+                .product(name: "ISO 9945", package: "iso-9945"),
             ]
         ),
 
@@ -276,6 +277,111 @@ let package = Package(
             name: "POSIX Kernel System Tests",
             dependencies: [
                 .target(name: "POSIX Kernel System")
+            ]
+        ),
+        .testTarget(
+            name: "POSIX Kernel Directory Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Directory"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Directory", package: "iso-9945"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Environment Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Environment"),
+                .product(name: "ISO 9945 Kernel Environment", package: "iso-9945"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Identity Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Identity"),
+                .product(name: "Error", package: "error"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Identity", package: "iso-9945"),
+                .product(name: "String", package: "string"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Signal Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Signal"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Signal", package: "iso-9945"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Thread Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Thread"),
+                .product(name: "ISO 9945 Kernel Thread", package: "iso-9945"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Terminal Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Terminal"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Terminal", package: "iso-9945"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Loader Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Loader"),
+                .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
+                .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Lock Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Lock"),
+                .target(name: "POSIX Kernel File"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Lock", package: "iso-9945"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Memory Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Memory"),
+                .product(name: "Error", package: "error"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Memory", package: "iso-9945"),
+            ]
+        ),
+
+        .testTarget(
+            name: "POSIX Kernel Socket Tests",
+            dependencies: [
+                .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Socket"),
+                .product(name: "Error", package: "error"),
+                .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
             ]
         ),
     ],
