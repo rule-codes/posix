@@ -37,7 +37,11 @@
         func modified(_ file: Swift.String) -> Int {
             var status = stat()
             guard unsafe lstat(name + "/" + file, &status) == 0 else { return -1 }
-            return Int(status.st_mtim.tv_sec)
+            #if canImport(Darwin)
+                return Int(status.st_mtimespec.tv_sec)
+            #else
+                return Int(status.st_mtim.tv_sec)
+            #endif
         }
 
         func open(_ file: Swift.String) throws -> POSIX.Kernel.File.Descriptor {
