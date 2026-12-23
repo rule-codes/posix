@@ -23,9 +23,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "POSIX Kernel Terminal", package: "posix")`
 - `.product(name: "POSIX Kernel Environment", package: "posix")`
 - `.product(name: "POSIX Kernel System", package: "posix")`
-- `.product(name: "POSIX Kernel Glob", package: "posix")`
+- `.product(name: "POSIX Kernel Glob", package: "posix")`, which needs `traits: ["Glob"]` on the `.package` line
 - `.product(name: "POSIX Kernel Identity", package: "posix")`
-- `.product(name: "POSIX Loader", package: "posix")`
+- `.product(name: "POSIX Loader", package: "posix")`, which needs `traits: ["Loader"]` on the `.package` line
 - `.product(name: "POSIX Test Support", package: "posix")`
 
 ## Products
@@ -214,10 +214,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `POSIX.Kernel.Process` (enum)
 - `POSIX.Kernel.Process.Error` (typealias)
-- `POSIX.Kernel.Process.Execute` (enum)
 - `POSIX.Kernel.Process.Exit` (enum)
-- `POSIX.Kernel.Process.Fork` (enum)
-- `POSIX.Kernel.Process.Fork.Result` (typealias)
 - `POSIX.Kernel.Process.Group` (enum)
 - `POSIX.Kernel.Process.Group.ID` (typealias)
 - `POSIX.Kernel.Process.Group.Process` (typealias)

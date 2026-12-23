@@ -325,7 +325,6 @@ let package = Package(
         .testTarget(
             name: "POSIX Kernel Thread Tests",
             dependencies: [
-                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel Thread"),
                 .product(name: "ISO 9945 Kernel Thread", package: "iso-9945"),
             ]
@@ -344,7 +343,6 @@ let package = Package(
         .testTarget(
             name: "POSIX Loader Tests",
             dependencies: [
-                .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Loader"),
                 .product(name: "ISO 9945 Loader", package: "iso-9945", condition: .when(traits: ["Loader"])),
                 .product(name: "Loader", package: "loader", condition: .when(traits: ["Loader"])),
