@@ -66,10 +66,10 @@
             unsafe try POSIX.Kernel.Memory.Lock.unlock(address: address, length: page)
             do throws(POSIX.Kernel.Memory.Lock.Error) {
                 try POSIX.Kernel.Memory.Lock.All.lock(.current)
+                try POSIX.Kernel.Memory.Lock.All.unlock()
             } catch {
                 #expect("\(error)".hasPrefix("mlockall failed"))
             }
-            try POSIX.Kernel.Memory.Lock.All.unlock()
             try POSIX.Kernel.Memory.Map.unmap(region)
         }
     }

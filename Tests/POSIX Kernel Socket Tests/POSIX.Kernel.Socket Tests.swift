@@ -51,6 +51,8 @@
             let typed = try Socket.Create.create(domain: .inet, kind: .stream)
             try POSIX.Kernel.Socket.Connect.connect(typed, address: Socket.Address.IPv4.loopback(port: port))
             #expect(try Socket.Name.peer(typed).address.ipv4?.port == port)
+            let accepted = try POSIX.Kernel.Socket.Accept.accept(listening)
+            #expect(try Socket.Name.local(accepted.descriptor).address.ipv4?.port == port)
 
             let started = try Socket.Create.create(domain: .inet, kind: .stream)
             _ = try POSIX.Kernel.Socket.Connect.start(started, address: local.address, length: local.length)

@@ -22,8 +22,10 @@
 
         @Test
         func `a pseudoterminal is a terminal with a size and attributes`() throws {
-            let raw = unsafe open("/dev/ptmx", O_RDWR | O_NOCTTY)
-            try #require(raw >= 0)
+            var controller: Int32 = -1
+            var raw: Int32 = -1
+            try #require(unsafe openpty(&controller, &raw, nil, nil, nil) == 0)
+            defer { _ = close(controller) }
             let descriptor = POSIX.Kernel.Descriptor(_rawValue: raw)
 
             let terminal = POSIX.Kernel.TTY.isTTY(descriptor)

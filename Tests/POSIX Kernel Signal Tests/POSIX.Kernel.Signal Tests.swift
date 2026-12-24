@@ -20,15 +20,16 @@
 
         @Test
         func `a blocked signal that is raised is pending`() throws {
-            let signals = try POSIX.Kernel.Signal.Set(.urgent)
+            let signals = try POSIX.Kernel.Signal.Set(.user1)
             let original = try POSIX.Kernel.Signal.Mask.change(.block, signals: signals)
 
-            try POSIX.Kernel.Signal.Send.raise(.urgent)
+            try POSIX.Kernel.Signal.Send.raise(.user1)
             let pending = try POSIX.Kernel.Signal.Mask.pending()
-            #expect(try pending.contains(.urgent))
+            #expect(try pending.contains(.user1))
 
-            _ = unsafe try POSIX.Kernel.Signal.Action.set(signal: .urgent, .init(handler: .ignore))
+            let previous = unsafe try POSIX.Kernel.Signal.Action.set(signal: .user1, .init(handler: .ignore))
             _ = try POSIX.Kernel.Signal.Mask.change(.set, signals: original)
+            _ = unsafe try POSIX.Kernel.Signal.Action.set(signal: .user1, previous)
         }
 
         @Test
