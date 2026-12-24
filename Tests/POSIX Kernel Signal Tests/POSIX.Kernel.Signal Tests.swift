@@ -4,7 +4,26 @@
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Signal
     import POSIX_Kernel_Signal
+    import POSIX_Kernel_Thread
+    import Synchronization
     import Testing
+
+    private final class Outcome: Sendable {
+        let pending = Atomic<Bool>(false)
+    }
+
+    private func raiseBlocked(
+        _ signal: POSIX.Kernel.Signal.Number
+    ) throws(POSIX.Kernel.Signal.Error) -> Bool {
+        let original = try POSIX.Kernel.Signal.Mask.change(.block, signals: .init(signal))
+        try POSIX.Kernel.Signal.Send.raise(signal)
+        let pending = try POSIX.Kernel.Signal.Mask.pending().contains(signal)
+
+        let previous = unsafe try POSIX.Kernel.Signal.Action.set(signal: signal, .init(handler: .ignore))
+        _ = try POSIX.Kernel.Signal.Mask.change(.set, signals: original)
+        _ = unsafe try POSIX.Kernel.Signal.Action.set(signal: signal, previous)
+        return pending
+    }
 
     @Suite(.disabled(if: unsafe getenv("CLAUDE_CODE_REMOTE") != nil))
     struct `POSIX.Kernel.Signal Tests` {
@@ -20,16 +39,18 @@
 
         @Test
         func `a blocked signal that is raised is pending`() throws {
-            let signals = try POSIX.Kernel.Signal.Set(.user1)
-            let original = try POSIX.Kernel.Signal.Mask.change(.block, signals: signals)
+            let outcome = Outcome()
+            let thread = try POSIX.Kernel.Thread.create {
+                do throws(POSIX.Kernel.Signal.Error) {
+                    outcome.pending.store(try raiseBlocked(.user1), ordering: .sequentiallyConsistent)
+                } catch {
+                    Issue.record(error)
+                }
+            }
+            try thread.join()
 
-            try POSIX.Kernel.Signal.Send.raise(.user1)
-            let pending = try POSIX.Kernel.Signal.Mask.pending()
-            #expect(try pending.contains(.user1))
-
-            let previous = unsafe try POSIX.Kernel.Signal.Action.set(signal: .user1, .init(handler: .ignore))
-            _ = try POSIX.Kernel.Signal.Mask.change(.set, signals: original)
-            _ = unsafe try POSIX.Kernel.Signal.Action.set(signal: .user1, previous)
+            let pending = outcome.pending.load(ordering: .sequentiallyConsistent)
+            #expect(pending)
         }
 
         @Test

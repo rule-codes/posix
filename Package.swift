@@ -317,6 +317,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel Signal"),
+                .target(name: "POSIX Kernel Thread"),
                 .product(name: "ISO 9945", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Signal", package: "iso-9945"),
             ]
