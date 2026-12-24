@@ -95,6 +95,20 @@ extension POSIX.Kernel.IO.Read {
     }
 
     @inlinable
+    public static func read(
+        _ lent: ISO.`9945`.Kernel.Descriptor.Lent,
+        into span: inout Span<Byte>.Mutable
+    ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
+        while true {
+            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
+                return try ISO.`9945`.Kernel.IO.Read.read(lent, into: &span)
+            } catch  where error.code.isInterrupted {
+                continue
+            }
+        }
+    }
+
+    @inlinable
     public static func pread(
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into span: inout Span<Byte>.Mutable,
