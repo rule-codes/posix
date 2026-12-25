@@ -8,14 +8,26 @@ extension ISO.`9945`.Kernel.File.Handle {
     public borrowing func write(
         all buffer: UnsafeRawBufferPointer
     ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
+        try unsafe Self.write(all: buffer) { (remaining: UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int in
+            Int(clamping: try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining))
+        }
+    }
+
+    @inlinable
+    @unsafe
+    package static func write(
+        all buffer: UnsafeRawBufferPointer,
+        by write: (UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int
+    ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
         var written = 0
         while written < buffer.count {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
             let n: Int
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                n = Int(clamping: try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining))
+                n = unsafe try write(remaining)
             } catch {
                 if error.code.isInterrupted {
+                    if written > 0 { continue }
                     throw .right(.occurred)
                 }
                 throw .left(Self.Error(from: error, operation: .write))
