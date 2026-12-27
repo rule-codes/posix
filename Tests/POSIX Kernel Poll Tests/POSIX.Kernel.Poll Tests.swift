@@ -257,4 +257,13 @@
         }
     }
 
+    extension POSIX.Kernel.Poll.Test.`Edge Case` {
+        @Test
+        func `a pipe that can take bytes is ready at once`() throws {
+            let pipe = try POSIX.Kernel.Pipe.pipe()
+            var entries = [POSIX.Kernel.Poll.Entry(pipe.write, requested: .output)]
+            #expect(try POSIX.Kernel.Poll.poll(&entries, timeout: 60_000) == 1)
+        }
+    }
+
 #endif

@@ -12,6 +12,8 @@
 
     private let payload: [Byte] = [1, 2, 3].map { Byte(bitPattern: UInt8($0)) }
 
+    private let hasIPv6 = (try? Socket.Create.create(domain: .inet6, kind: .datagram)) != nil
+
     private func listener() throws -> ISO.`9945`.Kernel.Descriptor {
         let listener = try Socket.Create.create(domain: .inet, kind: .stream)
         try Socket.Bind.bind(listener, address: Socket.Address.IPv4.loopback(port: 0))
@@ -191,12 +193,16 @@
         func `waiting for a connection passes a refused poll on`() async {
             await #expect(processExitsWith: .success) {
                 let client = try Socket.Create.create(domain: .inet, kind: .stream)
-                var limit = rlimit(rlim_cur: 0, rlim_max: 0)
                 #if os(Linux)
-                    try #require(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                    let files = __rlimit_resource_t(RLIMIT_NOFILE.rawValue)
                 #else
-                    try #require(unsafe setrlimit(RLIMIT_NOFILE, &limit) == 0)
+                    let files = RLIMIT_NOFILE
                 #endif
+                var usual = rlimit()
+                try #require(unsafe getrlimit(files, &usual) == 0)
+                var none = rlimit(rlim_cur: 0, rlim_max: usual.rlim_max)
+                try #require(unsafe setrlimit(files, &none) == 0)
+                defer { unsafe setrlimit(files, &usual) }
                 let error = #expect(throws: Socket.Error.self) {
                     try POSIX.Kernel.Socket.Connect.wait(client)
                 }
@@ -215,6 +221,27 @@
                 states.append(try POSIX.Kernel.Socket.Connect.start(client, address: local.address, length: local.length))
             }
             #expect(states.last == .pending)
+        }
+    }
+
+    extension `POSIX.Kernel.Socket Tests` {
+        @Test(.enabled(if: hasIPv6))
+        func `the typed IPv6 connect gives a datagram socket its peer`() throws {
+            let client = try Socket.Create.create(domain: .inet6, kind: .datagram)
+            try POSIX.Kernel.Socket.Connect.connect(client, address: Socket.Address.IPv6.loopback(port: 9))
+            #expect(try Socket.Name.peer(client).address.ipv6?.port == 9)
+        }
+
+        @Test
+        func `a message received without room for its bytes counts none`() throws {
+            let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(receiver, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(receiver)
+            let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
+            _ = try POSIX.Kernel.Socket.Send.to(sender, from: payload.span, address: local.address, addressLength: local.length)
+
+            var header = ISO.`9945`.Kernel.Socket.Message.Header()
+            #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
         }
     }
 

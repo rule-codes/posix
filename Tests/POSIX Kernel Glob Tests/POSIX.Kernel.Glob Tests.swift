@@ -526,6 +526,7 @@
                     #expect(try Glob.match(pattern: pattern, in: dir, options: .init(depth: depth)) == Array(all.prefix(count)))
                 }
                 #expect(try Glob.match(pattern: pattern, in: dir) == all)
+                #expect(try Set(Glob.match(pattern: pattern, in: dir, options: .init(depth: 1, ordering: .filesystemOrder))) == Set(all.prefix(2)))
             }
         }
 
