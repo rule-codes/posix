@@ -20,9 +20,13 @@ extension POSIX.Kernel.Poll {
         _ entries: inout [ISO.`9945`.Kernel.Poll.Entry],
         timeout: Int32
     ) throws(Error::Error) -> Cardinal {
-        try poll(timeout: timeout, now: { Clock.Monotonic.now.offset }) { (remaining: Int32) throws(Error::Error) in
-            try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: remaining)
-        }
+        try poll(
+            timeout: timeout,
+            now: { Clock.Monotonic.now.offset },
+            by: { (remaining: Int32) throws(Error::Error) in
+                try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: remaining)
+            }
+        )
     }
 
     @inlinable

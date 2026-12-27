@@ -26,7 +26,7 @@
                 try matchSteps(
                     steps[...],
                     currentPath: root,
-                    depth: options.depth.map { $0.rawValue },
+                    depth: options.depth.map { Int(clamping: $0) },
                     options: options
                 ) { results.append($0) }
 
@@ -38,7 +38,7 @@
                 try matchSteps(
                     steps[...],
                     currentPath: root,
-                    depth: options.depth.map { $0.rawValue },
+                    depth: options.depth.map { Int(clamping: $0) },
                     options: options,
                     body: body
                 )
@@ -103,15 +103,10 @@
 
     extension Glob {
 
-        private struct Step {
-            let segment: Segment
-            let text: Swift.String
-        }
-
         private static func matchSteps(
             _ steps: ArraySlice<Step>,
             currentPath: borrowing Path,
-            depth: UInt?,
+            depth: Int?,
             options: Options,
             body: (Swift.String) -> Void
         ) throws(Error) {
@@ -187,6 +182,8 @@
                 )
 
                 let entries = try listDirectory(currentPath.view, options: options)
+                let isDeepest = depth == 0
+                let left = depth.flatMap { $0 > 0 ? $0 - 1 : nil }
 
                 for entry in entries {
                     if shouldSkipEntry(entry, forDoubleStar: true, options: options) {
@@ -196,11 +193,11 @@
                     let nextPath = appendPath(currentPath, entry)
 
                     if isDirectory(nextPath.view, type: entry.type, followSymlinks: options.followSymlinks) {
-                        guard depth != 0 else { continue }
+                        if isDeepest { continue }
                         try matchSteps(
                             steps,
                             currentPath: nextPath,
-                            depth: depth.map { $0 - 1 },
+                            depth: left,
                             options: options,
                             body: body
                         )

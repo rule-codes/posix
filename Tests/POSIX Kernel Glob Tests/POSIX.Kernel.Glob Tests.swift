@@ -494,7 +494,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a pattern text with a null byte matches nothing`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -502,7 +502,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a missing literal matches nothing and a slant at the end of the directory is not doubled`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -512,7 +512,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the depth is the number of directories a double star goes down`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 unsafe mkdir(dir + "/a", 0o755)
@@ -522,14 +522,14 @@
                 }
                 let pattern = try Glob.Pattern("**/[012]")
                 let all = [dir + "/0", dir + "/a/1", dir + "/a/b/2"]
-                for (depth, count) in [(Cardinal(0), 1), (1, 2), (2, 3), (Cardinal(UInt.max), 3)] {
+                for (depth, count) in [(Cardinal.zero, 1), (1, 2), (2, 3), (Cardinal(UInt.max), 3)] {
                     #expect(try Glob.match(pattern: pattern, in: dir, options: .init(depth: depth)) == Array(all.prefix(count)))
                 }
                 #expect(try Glob.match(pattern: pattern, in: dir) == all)
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `matches without an order are the same matches`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -541,7 +541,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a file searched as a directory is an error or skipped`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -553,7 +553,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `each failure of a directory has its glob error`() {
             let path = Path(Array("/a".utf8).span)
             func error(_ error: ISO.`9945`.Kernel.Directory.Error) -> Glob.Error { .init(from: error, pathView: path.view) }
@@ -567,7 +567,7 @@
             #expect(error(.closed) == .io(path: "/a", category: .other))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an entry whose type is known is not looked up`() {
             let path = Path(Array("/tmp".utf8).span)
             let unknown = Glob.isDirectory(path.view, type: nil, followSymlinks: false)
@@ -580,7 +580,7 @@
     }
 
     extension Glob.Test.`Edge Case` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the matches of several patterns are given in order`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 let names = (10..<40).map { dir + "/\($0)" }
@@ -590,7 +590,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a double star goes into hidden directories only when asked`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
