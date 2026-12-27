@@ -62,4 +62,17 @@
         }
     }
 
+    #if os(Linux)
+        extension POSIX.Kernel.File.Flush.Test.`Edge Case` {
+            @Test
+            func `a directory that cannot be flushed says so`() {
+                let path = Path(Array("/proc".utf8).span)
+                let error = #expect(throws: POSIX.Kernel.File.Flush.Error.self) {
+                    try POSIX.Kernel.File.Flush.directory(path: path.view)
+                }
+                #expect(error?.code == .EINVAL)
+            }
+        }
+    #endif
+
 #endif

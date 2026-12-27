@@ -175,17 +175,25 @@
         }
 
         @Test
-        func `finishing gives the error the socket holds`() throws {
+        func `finishing and waiting give the error the socket holds`() throws {
             let closed = try Socket.Create.create(domain: .inet, kind: .datagram)
             try Socket.Bind.bind(closed, address: Socket.Address.IPv4.loopback(port: 0))
             let local = try Socket.Name.local(closed)
             try ISO.`9945`.Kernel.Close.close(closed)
             let client = try Socket.Create.create(domain: .inet, kind: .datagram)
             try POSIX.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
-            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
 
+            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
             #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
                 try POSIX.Kernel.Socket.Connect.finish(client)
+            }
+            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
+                try POSIX.Kernel.Socket.Connect.wait(client)
+            }
+            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
+                try POSIX.Kernel.Socket.Connect.connect(client) { () throws(Socket.Error) in throw .interrupted }
             }
         }
 

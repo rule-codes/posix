@@ -33,5 +33,12 @@
     "claim": "safe",
     "reason": "min(…, free.count) adds at most free.count, and free is buffer[initializedCount...], so the count stays at most buffer.count. What is added is 0 or more: Int(clamping:) of a Cardinal and the count of a buffer are never negative.",
     "writer": 10154
+  },
+  {
+    "place": "Sources/POSIX Kernel Thread/POSIX.Kernel.Thread.swift POSIX.Kernel.Thread.yield call",
+    "digest": "af10ab305b0595e8",
+    "claim": "unnoticeable",
+    "reason": "It only changes speed: sched_yield lets another thread run first, and gives no result. Without it the thread goes on at once, which the scheduler may let it do anyway.",
+    "writer": 10154
   }
 ]
