@@ -241,7 +241,7 @@
         }
 
         @Test
-        func `a message received without room for its bytes counts none`() throws {
+        func `a message without room for bytes is sent and received and counts none`() throws {
             let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
             try Socket.Bind.bind(receiver, address: Socket.Address.IPv4.loopback(port: 0))
             let local = try Socket.Name.local(receiver)
@@ -250,6 +250,11 @@
 
             var header = ISO.`9945`.Kernel.Socket.Message.Header()
             #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
+
+            try POSIX.Kernel.Socket.Connect.connect(sender, address: local.address, length: local.length)
+            var empty = ISO.`9945`.Kernel.Socket.Message.Header()
+            #expect(try POSIX.Kernel.Socket.Send.message(sender, header: &empty) == 0)
+            #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header, options: .dontWait) == 0)
         }
     }
 
