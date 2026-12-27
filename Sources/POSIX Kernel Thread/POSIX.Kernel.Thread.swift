@@ -54,8 +54,12 @@ extension POSIX.Kernel.Thread {
 extension POSIX.Kernel.Thread {
 
     public static func sleep(_ duration: Swift.Duration) {
+        sleep(duration) { ISO.`9945`.Kernel.Thread.sleep($0) }
+    }
+
+    package static func sleep(_ duration: Swift.Duration, by call: (Swift.Duration) -> Swift.Duration?) {
         var remaining = duration
-        while let unslept = ISO.`9945`.Kernel.Thread.sleep(remaining) {
+        while let unslept = call(remaining) {
             remaining = unslept
         }
     }

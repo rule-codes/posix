@@ -26,6 +26,14 @@ extension POSIX.Kernel.Memory.Map {
     public typealias Safety = Memory.Map.Safety
 }
 
+extension Memory.Map.Error: POSIX.Kernel.Interruptible {
+
+    @inlinable
+    package var isInterrupted: Bool {
+        if case .sync(let code) = self { code.isInterrupted } else { false }
+    }
+}
+
 extension POSIX.Kernel.Memory.Map {
 
     public static func map(
@@ -62,16 +70,8 @@ extension POSIX.Kernel.Memory.Map {
         length: Memory.Address.Count,
         flags: Memory.Map.Sync.Options = .sync
     ) throws(Memory.Map.Error) {
-        while true {
-            do throws(Memory.Map.Error) {
-                try Memory.Map.sync(addr: addr, length: length, flags: flags)
-                return
-            } catch {
-                if case .sync(let code) = error, code.isInterrupted {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(Memory.Map.Error) in
+            try Memory.Map.sync(addr: addr, length: length, flags: flags)
         }
     }
 

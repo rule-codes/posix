@@ -24,4 +24,19 @@
         }
     }
 
+    extension `POSIX.Kernel.Lock Tests` {
+        @Test
+        func `each lock call refuses a descriptor that names no file`() {
+            #expect(throws: POSIX.Kernel.Lock.Error.self) {
+                try POSIX.Kernel.Lock.lock(.invalid, range: .file, kind: .exclusive)
+            }
+            #expect(throws: POSIX.Kernel.Lock.Error.self) {
+                try POSIX.Kernel.Lock.unlock(.invalid, range: .file)
+            }
+            #expect(throws: POSIX.Kernel.Lock.Error.self) {
+                try POSIX.Kernel.Lock.Immediate.lock(.invalid, range: .file, kind: .shared)
+            }
+        }
+    }
+
 #endif

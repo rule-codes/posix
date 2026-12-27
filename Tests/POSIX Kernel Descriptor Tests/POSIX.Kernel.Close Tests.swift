@@ -38,4 +38,14 @@
         }
     }
 
+    extension `POSIX.Kernel.Close Tests` {
+        @Test
+        func `closing a descriptor that names none gives the handle error`() {
+            let error = #expect(throws: POSIX.Kernel.Close.Error.self) {
+                try POSIX.Kernel.Close.close(.invalid)
+            }
+            #expect(error == .handle(.invalid))
+        }
+    }
+
 #endif

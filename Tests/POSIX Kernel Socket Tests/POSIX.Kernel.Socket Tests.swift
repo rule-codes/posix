@@ -1,7 +1,7 @@
 #if !os(Windows)
 
     import Error
-    import ISO_9945
+    @_spi(Syscall) import ISO_9945
     import ISO_9945_C_Library
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
@@ -126,6 +126,95 @@
             #expect(throws: Socket.Error.self) {
                 _ = try POSIX.Kernel.Socket.Receive.message(socket, header: &header, options: .dontWait)
             }
+        }
+    }
+
+    extension `POSIX.Kernel.Socket Tests` {
+        @Test
+        func `a datagram longer than the output fills it and gives its own length`() throws {
+            let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(receiver, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(receiver)
+            let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
+            for _ in 0..<2 {
+                _ = try POSIX.Kernel.Socket.Send.to(sender, from: payload.span, address: local.address, addressLength: local.length)
+            }
+
+            var counts: [Cardinal] = []
+            let first = try [Byte](capacity: 2) { output throws(ISO.`9945`.Kernel.Socket.Error) in
+                counts.append(try POSIX.Kernel.Socket.Receive.receive(receiver, into: &output, options: .truncate))
+            }
+            let second = try [Byte](capacity: 2) { output throws(ISO.`9945`.Kernel.Socket.Error) in
+                counts.append(try POSIX.Kernel.Socket.Receive.from(receiver, into: &output, options: .truncate).count)
+            }
+            #expect(first == Array(payload.prefix(2)))
+            #expect(second == Array(payload.prefix(2)))
+            #if os(Linux)
+                #expect(counts == [3, 3])
+            #endif
+        }
+
+        @Test
+        func `an interrupted connect waits for the connection and another failure is passed on`() throws {
+            let listening = try listener()
+            let local = try Socket.Name.local(listening)
+            let client = try Socket.Create.create(domain: .inet, kind: .stream)
+            try POSIX.Kernel.Socket.Connect.connect(client) { () throws(Socket.Error) in
+                try ISO.`9945`.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
+                throw .interrupted
+            }
+            #expect(try Socket.Name.peer(client).address.ipv4?.port == local.address.ipv4?.port)
+
+            #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
+                try POSIX.Kernel.Socket.Connect.connect(client) { () throws(Socket.Error) in
+                    throw Socket.Error(code: .ECONNREFUSED)
+                }
+            }
+        }
+
+        @Test
+        func `finishing gives the error the socket holds`() throws {
+            let closed = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(closed, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(closed)
+            try ISO.`9945`.Kernel.Close.close(closed)
+            let client = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try POSIX.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
+            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+
+            #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
+                try POSIX.Kernel.Socket.Connect.finish(client)
+            }
+        }
+
+        @Test
+        func `waiting for a connection passes a refused poll on`() async {
+            await #expect(processExitsWith: .success) {
+                let client = try Socket.Create.create(domain: .inet, kind: .stream)
+                var limit = rlimit(rlim_cur: 0, rlim_max: 0)
+                #if os(Linux)
+                    try #require(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                #else
+                    try #require(unsafe setrlimit(RLIMIT_NOFILE, &limit) == 0)
+                #endif
+                let error = #expect(throws: Socket.Error.self) {
+                    try POSIX.Kernel.Socket.Connect.wait(client)
+                }
+                #expect(error?.code == .EINVAL)
+            }
+        }
+
+        @Test
+        func `a connect started when the listener is full is pending`() throws {
+            let listening = try listener()
+            let local = try Socket.Name.local(listening)
+            var states: [POSIX.Kernel.Socket.Connect.Start] = []
+            while states.count < 16, states.last != .pending {
+                let client = try Socket.Create.create(domain: .inet, kind: .stream)
+                try #require(fcntl(client._rawValue, F_SETFL, O_NONBLOCK) == 0)
+                states.append(try POSIX.Kernel.Socket.Connect.start(client, address: local.address, length: local.length))
+            }
+            #expect(states.last == .pending)
         }
     }
 

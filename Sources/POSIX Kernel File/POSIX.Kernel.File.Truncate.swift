@@ -12,13 +12,8 @@ extension POSIX.Kernel.File.Truncate {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         to length: ISO.`9945`.Kernel.File.Size
     ) throws(Error::Error) {
-        while true {
-            do throws(Error::Error) {
-                try ISO.`9945`.Kernel.File.Truncate.truncate(descriptor, to: length)
-                return
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(Error::Error) in
+            try ISO.`9945`.Kernel.File.Truncate.truncate(descriptor, to: length)
         }
     }
 
@@ -28,13 +23,8 @@ extension POSIX.Kernel.File.Truncate {
         path: UnsafePointer<CChar>,
         to length: ISO.`9945`.Kernel.File.Size
     ) throws(Error::Error) {
-        while true {
-            do throws(Error::Error) {
-                try unsafe ISO.`9945`.Kernel.File.Truncate.truncate(path: path, to: length)
-                return
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(Error::Error) in
+            try unsafe ISO.`9945`.Kernel.File.Truncate.truncate(path: path, to: length)
         }
     }
 }

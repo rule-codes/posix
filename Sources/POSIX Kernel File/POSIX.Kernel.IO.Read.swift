@@ -19,12 +19,8 @@ extension POSIX.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+            unsafe try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: buffer)
         }
     }
 
@@ -35,16 +31,12 @@ extension POSIX.Kernel.IO.Read {
         into buffer: UnsafeMutableRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Read.pread(
-                    descriptor,
-                    into: buffer,
-                    at: offset
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+            unsafe try ISO.`9945`.Kernel.IO.Read.pread(
+                descriptor,
+                into: buffer,
+                at: offset
+            )
         }
     }
 
@@ -54,16 +46,13 @@ extension POSIX.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into buffer: UnsafeMutableRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
-        var totalRead = 0
-        while totalRead < buffer.count {
-            let remaining = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
-            let count = Int(clamping: unsafe try read(descriptor, into: remaining))
-            if count == 0 {
-                break
-            }
-            totalRead += count
+        var rest = unsafe buffer[...]
+        while unsafe !rest.isEmpty {
+            let count = Int(clamping: unsafe try read(descriptor, into: UnsafeMutableRawBufferPointer(rebasing: rest)))
+            guard count > 0 else { break }
+            unsafe rest = rest.dropFirst(count)
         }
-        return Cardinal(UInt(totalRead))
+        return Cardinal(UInt(bitPattern: unsafe rest.startIndex))
     }
 }
 
@@ -74,12 +63,8 @@ extension POSIX.Kernel.IO.Read {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         into output: inout Span<Byte>.Output
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+            try ISO.`9945`.Kernel.IO.Read.read(descriptor, into: &output)
         }
     }
 
@@ -99,12 +84,8 @@ extension POSIX.Kernel.IO.Read {
         _ lent: ISO.`9945`.Kernel.Descriptor.Lent,
         into span: inout Span<Byte>.Mutable
     ) throws(ISO.`9945`.Kernel.IO.Read.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Read.Error) {
-                return try ISO.`9945`.Kernel.IO.Read.read(lent, into: &span)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Read.Error) in
+            try ISO.`9945`.Kernel.IO.Read.read(lent, into: &span)
         }
     }
 

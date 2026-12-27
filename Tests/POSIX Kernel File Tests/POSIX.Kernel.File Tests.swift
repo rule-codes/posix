@@ -1,5 +1,6 @@
 #if !os(Windows)
 
+    @_spi(Syscall) import ISO_9945
     import ISO_9945_C_Library
     import POSIX_Kernel_File
     import Testing
@@ -159,10 +160,10 @@
             let directory = try Directory()
             let descriptor = try directory.open("blocking")
 
-            #expect(throws: Never.self) {
-                try POSIX.Kernel.File.Control.set(descriptor, blocking: .disabled)
-                try POSIX.Kernel.File.Control.set(descriptor, blocking: .enabled)
-            }
+            try POSIX.Kernel.File.Control.set(descriptor, blocking: .disabled)
+            #expect(fcntl(descriptor._rawValue, F_GETFL) & O_NONBLOCK == O_NONBLOCK)
+            try POSIX.Kernel.File.Control.set(descriptor, blocking: .enabled)
+            #expect(fcntl(descriptor._rawValue, F_GETFL) & O_NONBLOCK == 0)
         }
 
         @Test
@@ -229,6 +230,12 @@
             try POSIX.Kernel.File.Times.set(access: first, modification: first, at: path.view)
             #expect(directory.modified("times") == 1_000)
             try POSIX.Kernel.File.Times.set(access: second, modification: second, on: descriptor)
+            #expect(directory.modified("times") == 2_000)
+
+            let link = directory.path("link")
+            try POSIX.Kernel.Link.Symbolic.create(target: path.view, at: link.view)
+            try POSIX.Kernel.File.Times.set(access: first, modification: first, at: link.view, symbolicLink: .unfollowed)
+            #expect(directory.modified("link") == 1_000)
             #expect(directory.modified("times") == 2_000)
         }
 

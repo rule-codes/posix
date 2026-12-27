@@ -16,6 +16,8 @@ extension POSIX.Kernel.Process.Wait {
     public typealias Selector = ISO.`9945`.Kernel.Process.Wait.Selector
 }
 
+extension ISO.`9945`.Kernel.Process.Error: POSIX.Kernel.Interruptible {}
+
 extension POSIX.Kernel.Process.Wait {
 
     @inlinable
@@ -23,12 +25,8 @@ extension POSIX.Kernel.Process.Wait {
         _ selector: ISO.`9945`.Kernel.Process.Wait.Selector,
         options: ISO.`9945`.Kernel.Process.Wait.Options = []
     ) throws(ISO.`9945`.Kernel.Process.Error) -> ISO.`9945`.Kernel.Process.Wait.Result? {
-        while true {
-            do throws(ISO.`9945`.Kernel.Process.Error) {
-                return try ISO.`9945`.Kernel.Process.Wait.wait(selector, options: options)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Process.Error) in
+            try ISO.`9945`.Kernel.Process.Wait.wait(selector, options: options)
         }
     }
 }
@@ -41,12 +39,8 @@ extension POSIX.Kernel.Process.Wait {
         of process: ISO.`9945`.Kernel.Process.ID,
         options: ISO.`9945`.Kernel.Process.Wait.Options = []
     ) throws(ISO.`9945`.Kernel.Process.Error) -> Bool {
-        while true {
-            do throws(ISO.`9945`.Kernel.Process.Error) {
-                return try ISO.`9945`.Kernel.Process.Wait.exit(of: process, options: options)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Process.Error) in
+            try ISO.`9945`.Kernel.Process.Wait.exit(of: process, options: options)
         }
     }
 }

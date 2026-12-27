@@ -12,16 +12,12 @@ extension POSIX.Kernel.Socket.Send {
         from span: Swift.Span<Byte>,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Send.send(
-                    descriptor,
-                    from: span,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Send.send(
+                descriptor,
+                from: span,
+                options: options
+            )
         }
     }
 
@@ -32,18 +28,14 @@ extension POSIX.Kernel.Socket.Send {
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Send.to(
-                    descriptor,
-                    from: span,
-                    address: address,
-                    addressLength: addressLength,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Send.to(
+                descriptor,
+                from: span,
+                address: address,
+                addressLength: addressLength,
+                options: options
+            )
         }
     }
 
@@ -52,16 +44,12 @@ extension POSIX.Kernel.Socket.Send {
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Send.message(
-                    descriptor,
-                    header: &header,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Send.message(
+                descriptor,
+                header: &header,
+                options: options
+            )
         }
     }
 }

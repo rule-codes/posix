@@ -15,17 +15,18 @@
             body: (Swift.String) -> Void
         ) throws(Error) {
             let root = Path(directory.span)
-            let segmentStrings: [Swift.String] = pattern.raw
-                .split(separator: "/", omittingEmptySubsequences: false)
-                .map { Swift.String($0) }
+            let texts = pattern.raw.split(separator: "/", omittingEmptySubsequences: false)
+            guard texts.count == pattern.segments.count else {
+                throw .invalidPattern(pattern: pattern.raw, position: 0, reason: .unexpectedEnd)
+            }
+            let steps = zip(pattern.segments, texts).map { Step(segment: $0, text: Swift.String($1)) }
 
             if options.ordering == .deterministic {
                 var results: [Swift.String] = []
-                try matchSegments(
-                    pattern.segments,
-                    segmentStrings: segmentStrings,
-                    segmentIndex: 0,
+                try matchSteps(
+                    steps[...],
                     currentPath: root,
+                    depth: options.depth.map { $0.rawValue },
                     options: options
                 ) { results.append($0) }
 
@@ -34,11 +35,10 @@
                     body(result)
                 }
             } else {
-                try matchSegments(
-                    pattern.segments,
-                    segmentStrings: segmentStrings,
-                    segmentIndex: 0,
+                try matchSteps(
+                    steps[...],
                     currentPath: root,
+                    depth: options.depth.map { $0.rawValue },
                     options: options,
                     body: body
                 )
@@ -103,20 +103,19 @@
 
     extension Glob {
 
-        private static func matchSegments(
-            _ segments: [Segment],
-            segmentStrings: [Swift.String],
-            segmentIndex: Int,
+        private struct Step {
+            let segment: Segment
+            let text: Swift.String
+        }
+
+        private static func matchSteps(
+            _ steps: ArraySlice<Step>,
             currentPath: borrowing Path,
-            depth: Int = 0,
+            depth: UInt?,
             options: Options,
             body: (Swift.String) -> Void
         ) throws(Error) {
-            if let limit = options.depth, depth > Int(clamping: limit) {
-                return
-            }
-
-            guard segmentIndex < segments.count else {
+            guard let step = steps.first else {
 
                 body(
                     unsafe Swift.String(
@@ -128,16 +127,14 @@
                 return
             }
 
-            let segment = segments[segmentIndex]
+            let following = steps.dropFirst()
 
-            switch segment {
+            switch step.segment {
             case .literal(let name):
                 let nextPath = appendPath(currentPath, name)
                 if pathExists(nextPath.view) {
-                    try matchSegments(
-                        segments,
-                        segmentStrings: segmentStrings,
-                        segmentIndex: segmentIndex + 1,
+                    try matchSteps(
+                        following,
                         currentPath: nextPath,
                         depth: depth,
                         options: options,
@@ -154,24 +151,14 @@
 
                 let matchedEntries: [ISO.`9945`.Kernel.Directory.Entry]
                 do throws(Path.String.Conversion.Error) {
-                    matchedEntries = try Path.scope(segmentStrings[segmentIndex]) { segmentView in
+                    matchedEntries = try Path.scope(step.text) { segmentView in
                         entries.filter { entry in
                             if shouldSkipEntry(entry, forDoubleStar: false, options: options) {
                                 return false
                             }
                             return entry.withName { name in
 
-                                {
-                                    do throws(ISO.`9945`.Glob.Fnmatch.Error) {
-                                        return try ISO.`9945`.Glob.fnmatch(
-                                            pattern: segmentView,
-                                            name: name,
-                                            options: fnmatchFlags
-                                        )
-                                    } catch {
-                                        return false
-                                    }
-                                }()
+                                (try? ISO.`9945`.Glob.fnmatch(pattern: segmentView, name: name, options: fnmatchFlags)) == true
                             }
                         }
                     }
@@ -181,10 +168,8 @@
 
                 for entry in matchedEntries {
                     let nextPath = appendPath(currentPath, entry)
-                    try matchSegments(
-                        segments,
-                        segmentStrings: segmentStrings,
-                        segmentIndex: segmentIndex + 1,
+                    try matchSteps(
+                        following,
                         currentPath: nextPath,
                         depth: depth,
                         options: options,
@@ -193,10 +178,8 @@
                 }
 
             case .doubleStar:
-                try matchSegments(
-                    segments,
-                    segmentStrings: segmentStrings,
-                    segmentIndex: segmentIndex + 1,
+                try matchSteps(
+                    following,
                     currentPath: currentPath,
                     depth: depth,
                     options: options,
@@ -205,7 +188,6 @@
 
                 let entries = try listDirectory(currentPath.view, options: options)
 
-                let isTerminalDoubleStar = segmentIndex == segments.indices.last
                 for entry in entries {
                     if shouldSkipEntry(entry, forDoubleStar: true, options: options) {
                         continue
@@ -213,24 +195,16 @@
 
                     let nextPath = appendPath(currentPath, entry)
 
-                    let entryIsDir: Bool =
-                        if let type = entry.type {
-                            type == .directory
-                        } else {
-                            isDirectory(nextPath.view, followSymlinks: options.followSymlinks)
-                        }
-
-                    if entryIsDir {
-                        try matchSegments(
-                            segments,
-                            segmentStrings: segmentStrings,
-                            segmentIndex: segmentIndex,
+                    if isDirectory(nextPath.view, type: entry.type, followSymlinks: options.followSymlinks) {
+                        guard depth != 0 else { continue }
+                        try matchSteps(
+                            steps,
                             currentPath: nextPath,
-                            depth: depth + 1,
+                            depth: depth.map { $0 - 1 },
                             options: options,
                             body: body
                         )
-                    } else if isTerminalDoubleStar {
+                    } else if following.isEmpty {
                         body(
                             unsafe Swift.String(
                                 cString: UnsafeRawPointer(nextPath.view.pointer).assumingMemoryBound(
@@ -249,11 +223,9 @@
             options: Options
         ) -> Bool {
             let startsWithPeriod = entry.withName { name in
-                guard name.count > 0 else { return false }
-                return unsafe name.pointer[0] == ASCII.Character.Graphic.period
+                unsafe name.pointer[0] == ASCII.Character.Graphic.period
             }
             guard startsWithPeriod else { return false }
-            guard !entry.isDotOrDotDot else { return false }
 
             switch options.dotfiles {
             case .always:
@@ -274,17 +246,9 @@
             _ path: borrowing Path.Borrowed,
             options: Options
         ) throws(Error) -> [ISO.`9945`.Kernel.Directory.Entry] {
-            let stream: ISO.`9945`.Kernel.Directory.Stream
-            do throws(ISO.`9945`.Kernel.Directory.Error) {
-                stream = try ISO.`9945`.Kernel.Directory.open(at: path)
-            } catch {
-                if options.onError == .skip { return [] }
-                throw Self.Error(from: error, pathView: path)
-            }
-            defer { stream.close() }
-
             var entries: [ISO.`9945`.Kernel.Directory.Entry] = []
             do throws(ISO.`9945`.Kernel.Directory.Error) {
+                let stream = try ISO.`9945`.Kernel.Directory.open(at: path)
                 while let entry = try stream.next() {
                     guard !entry.isDotOrDotDot else { continue }
                     entries.append(entry)
@@ -305,6 +269,15 @@
             } catch {
                 return false
             }
+        }
+
+        static func isDirectory(
+            _ path: borrowing Path.Borrowed,
+            type: ISO.`9945`.Kernel.File.Stats.Kind?,
+            followSymlinks: Bool
+        ) -> Bool {
+            guard let type else { return isDirectory(path, followSymlinks: followSymlinks) }
+            return type == .directory
         }
 
         static func isDirectory(_ path: borrowing Path.Borrowed, followSymlinks: Bool) -> Bool {
@@ -337,11 +310,13 @@
             let separator = separator(after: base)
             let gap = separator == nil ? 0 : 1
             let baseCount = base.count
-            let basePointer = unsafe base.view.pointer
+            let content = base.content
             return unsafe Path(
                 count: Cardinal(UInt(baseCount + gap + component.count)),
                 initializingWith: { buffer in
-                    unsafe buffer.initialize(from: basePointer, count: baseCount)
+                    for index in content.indices {
+                        unsafe buffer[index] = content[index]
+                    }
                     if let separator {
                         unsafe buffer[baseCount] = separator
                     }

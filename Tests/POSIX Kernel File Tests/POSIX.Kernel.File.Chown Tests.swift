@@ -35,4 +35,20 @@
         }
     }
 
+    extension `POSIX.Kernel.File.Chown Tests` {
+        @Test
+        func `changing the owner of a missing link or of no descriptor fails`() {
+            let uid = ISO.`9945`.Kernel.User.ID(_unchecked: getuid())
+            let gid = ISO.`9945`.Kernel.Group.ID(_unchecked: getgid())
+            let missing = Path(Array("/tmp/posix-chown-missing-\(getpid())/link".utf8).span)
+
+            #expect(throws: POSIX.Kernel.File.Chown.Error.path(.notFound)) {
+                try POSIX.Kernel.File.Chown.lchown(path: missing.view, uid: uid, gid: gid)
+            }
+            #expect(throws: POSIX.Kernel.File.Chown.Error.self) {
+                try POSIX.Kernel.File.Chown.fchown(.invalid, uid: uid, gid: gid)
+            }
+        }
+    }
+
 #endif

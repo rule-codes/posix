@@ -90,4 +90,21 @@
         }
     }
 
+    extension `POSIX.Kernel.Directory Tests` {
+        @Test
+        func `opening a missing directory fails with either path form`() throws {
+            let missing = try temporary() + Array("/missing".utf8)
+            let owned = path(missing)
+
+            #expect(throws: POSIX.Kernel.Directory.Error.notFound) {
+                _ = try POSIX.Kernel.Directory.open(at: owned.view)
+            }
+            (missing + [0]).withUnsafeBufferPointer { buffer in
+                _ = #expect(throws: POSIX.Kernel.Directory.Error.notFound) {
+                    _ = unsafe try POSIX.Kernel.Directory.open(at: buffer.baseAddress!)
+                }
+            }
+        }
+    }
+
 #endif

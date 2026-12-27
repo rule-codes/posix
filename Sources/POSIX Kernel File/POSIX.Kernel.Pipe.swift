@@ -16,12 +16,8 @@ extension POSIX.Kernel.Pipe {
 
     @inlinable
     public static func pipe() throws(ISO.`9945`.Kernel.Pipe.Error) -> ISO.`9945`.Kernel.Pipe.Descriptors {
-        while true {
-            do throws(ISO.`9945`.Kernel.Pipe.Error) {
-                return try ISO.`9945`.Kernel.Pipe.pipe()
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Pipe.Error) in
+            try ISO.`9945`.Kernel.Pipe.pipe()
         }
     }
 }

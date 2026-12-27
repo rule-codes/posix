@@ -13,16 +13,12 @@ extension POSIX.Kernel.Socket.Receive {
         into span: inout Span<Byte>.Mutable,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Receive.receive(
-                    descriptor,
-                    into: &span,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Receive.receive(
+                descriptor,
+                into: &span,
+                options: options
+            )
         }
     }
 
@@ -34,16 +30,12 @@ extension POSIX.Kernel.Socket.Receive {
         count: Cardinal, address: ISO.`9945`.Kernel.Socket.Address.Storage,
         addressLength: ISO.`9945`.Kernel.Socket.Address.Length
     ) {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Receive.from(
-                    descriptor,
-                    into: &span,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Receive.from(
+                descriptor,
+                into: &span,
+                options: options
+            )
         }
     }
 
@@ -60,7 +52,7 @@ extension POSIX.Kernel.Socket.Receive {
             let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[initializedCount...])
             var span = unsafe Span<Byte>.Mutable(_unsafeElements: free)
             let count = try receive(descriptor, into: &span, options: options)
-            initializedCount += Int(clamping: count)
+            initializedCount += min(Int(clamping: count), free.count)
             return count
         }
     }
@@ -84,7 +76,7 @@ extension POSIX.Kernel.Socket.Receive {
             let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer[initializedCount...])
             var span = unsafe Span<Byte>.Mutable(_unsafeElements: free)
             let result = try from(descriptor, into: &span, options: options)
-            initializedCount += Int(clamping: result.count)
+            initializedCount += min(Int(clamping: result.count), free.count)
             return result
         }
     }
@@ -94,16 +86,12 @@ extension POSIX.Kernel.Socket.Receive {
         header: inout ISO.`9945`.Kernel.Socket.Message.Header,
         options: ISO.`9945`.Kernel.Socket.Message.Options = []
     ) throws(ISO.`9945`.Kernel.Socket.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.Socket.Error) {
-                return try ISO.`9945`.Kernel.Socket.Receive.message(
-                    descriptor,
-                    header: &header,
-                    options: options
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Socket.Error) in
+            try ISO.`9945`.Kernel.Socket.Receive.message(
+                descriptor,
+                header: &header,
+                options: options
+            )
         }
     }
 }

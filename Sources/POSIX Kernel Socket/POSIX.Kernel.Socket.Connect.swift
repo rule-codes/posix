@@ -34,21 +34,24 @@ extension POSIX.Kernel.Socket.Connect {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
         var entries = [ISO.`9945`.Kernel.Poll.Entry(descriptor, requested: .output)]
-
-        while true {
-            do throws(Error::Error) {
-                let ready = try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: -1)
-                if ready > 0 { break }
-            } catch  where error.code.isInterrupted {
-                continue
-            } catch {
-                throw .platform(error)
+        do throws(Error::Error) {
+            _ = try POSIX.Kernel.uninterrupted { () throws(Error::Error) in
+                try ISO.`9945`.Kernel.Poll.poll(&entries, timeout: -1)
             }
+        } catch {
+            throw .platform(error)
         }
+        try finish(descriptor)
+    }
 
-        let code = try ISO.`9945`.Kernel.Socket.getError(descriptor)
-        guard code == .posix(0) else {
-            throw .platform(Error::Error(code: code))
+    package static func connect(
+        _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
+        by call: () throws(ISO.`9945`.Kernel.Socket.Error) -> Void
+    ) throws(ISO.`9945`.Kernel.Socket.Error) {
+        do throws(ISO.`9945`.Kernel.Socket.Error) {
+            try call()
+        } catch  where error.isInterrupted {
+            try wait(descriptor)
         }
     }
 }
@@ -60,10 +63,8 @@ extension POSIX.Kernel.Socket.Connect {
         address: ISO.`9945`.Kernel.Socket.Address.Storage,
         length: ISO.`9945`.Kernel.Socket.Address.Length
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        do throws(ISO.`9945`.Kernel.Socket.Error) {
+        try connect(descriptor) { () throws(ISO.`9945`.Kernel.Socket.Error) in
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address, length: length)
-        } catch  where error.code.isInterrupted {
-            try wait(descriptor)
         }
     }
 
@@ -71,10 +72,8 @@ extension POSIX.Kernel.Socket.Connect {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         address: ISO.`9945`.Kernel.Socket.Address.IPv4
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        do throws(ISO.`9945`.Kernel.Socket.Error) {
+        try connect(descriptor) { () throws(ISO.`9945`.Kernel.Socket.Error) in
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
-        } catch  where error.code.isInterrupted {
-            try wait(descriptor)
         }
     }
 
@@ -82,10 +81,8 @@ extension POSIX.Kernel.Socket.Connect {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         address: ISO.`9945`.Kernel.Socket.Address.IPv6
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        do throws(ISO.`9945`.Kernel.Socket.Error) {
+        try connect(descriptor) { () throws(ISO.`9945`.Kernel.Socket.Error) in
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
-        } catch  where error.code.isInterrupted {
-            try wait(descriptor)
         }
     }
 
@@ -93,10 +90,8 @@ extension POSIX.Kernel.Socket.Connect {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         address: ISO.`9945`.Kernel.Socket.Address.Unix
     ) throws(ISO.`9945`.Kernel.Socket.Error) {
-        do throws(ISO.`9945`.Kernel.Socket.Error) {
+        try connect(descriptor) { () throws(ISO.`9945`.Kernel.Socket.Error) in
             try ISO.`9945`.Kernel.Socket.Connect.connect(descriptor, address: address)
-        } catch  where error.code.isInterrupted {
-            try wait(descriptor)
         }
     }
 }

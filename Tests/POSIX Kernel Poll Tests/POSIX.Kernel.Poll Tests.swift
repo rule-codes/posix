@@ -1,5 +1,6 @@
 #if !os(Windows)
 
+    import Synchronization
     import Testing
 
     @testable import POSIX_Kernel_File
@@ -32,11 +33,15 @@
         return previous
     }
 
-    private final class PollRunContext: @unchecked Sendable {
-        var entries: [POSIX.Kernel.Poll.Entry]
+    private struct PollOutcome: Sendable {
         var result: Cardinal?
         var failed: Bool = false
         var elapsedMilliseconds: UInt64 = 0
+    }
+
+    private final class PollRunContext: Sendable {
+        let entries: [POSIX.Kernel.Poll.Entry]
+        let outcome = Mutex(PollOutcome())
 
         init(entries: [POSIX.Kernel.Poll.Entry]) {
             self.entries = entries
@@ -69,17 +74,21 @@
         unsafe sigaddset(&unblock, SIGURG)
         unsafe pthread_sigmask(SIG_UNBLOCK, &unblock, nil)
 
+        var entries = context.entries
+        var outcome = PollOutcome()
         let start = monotonicNowNanoseconds()
         do {
-            context.result = try POSIX.Kernel.Poll.poll(
-                &context.entries,
+            outcome.result = try POSIX.Kernel.Poll.poll(
+                &entries,
                 timeout: 250
             )
         } catch {
-            context.failed = true
+            outcome.failed = true
         }
-        context.elapsedMilliseconds =
+        outcome.elapsedMilliseconds =
             (monotonicNowNanoseconds() - start) / 1_000_000
+        let made = outcome
+        context.outcome.withLock { $0 = made }
     }
 
     private func interrupterThreadBody(_ context: PollInterrupterContext) {
@@ -195,10 +204,56 @@
                 }
             #endif
 
-            #expect(runContext.failed == false)
-            #expect(runContext.result == .zero)
+            let outcome = runContext.outcome.withLock { $0 }
+            #expect(outcome.failed == false)
+            #expect(outcome.result == .zero)
 
-            #expect(runContext.elapsedMilliseconds < 600)
+            #expect(outcome.elapsedMilliseconds < 600)
+        }
+    }
+
+    extension POSIX.Kernel.Poll.Test.`Edge Case` {
+        private static func poll(
+            timeout: Int32,
+            readings: [Duration],
+            interrupts: Int
+        ) throws(Error::Error) -> (result: Cardinal, asked: [Int32]) {
+            var readings = readings.makeIterator()
+            var asked: [Int32] = []
+            let result = try POSIX.Kernel.Poll.poll(timeout: timeout, now: { readings.next() ?? .zero }) {
+                (remaining: Int32) throws(Error::Error) in
+                asked.append(remaining)
+                guard asked.count > interrupts else { throw Error::Error(code: .EINTR) }
+                return 1
+            }
+            return (result, asked)
+        }
+
+        @Test
+        func `an interrupted poll waits for the rest of its time`() throws {
+            let part = try Self.poll(timeout: 250, readings: [.seconds(9), .seconds(9) + .microseconds(100_900)], interrupts: 1)
+            #expect(part.result == 1)
+            #expect(part.asked == [250, 150])
+
+            let early = try Self.poll(timeout: 250, readings: [.seconds(9), .seconds(8)], interrupts: 1)
+            #expect(early.asked == [250, 250])
+
+            let last = try Self.poll(timeout: .max, readings: [.zero, .milliseconds(Int32.max) - .nanoseconds(1)], interrupts: 1)
+            #expect(last.result == 1)
+        }
+
+        @Test
+        func `a poll interrupted when its time is over has nothing ready`() throws {
+            let over = try Self.poll(timeout: 250, readings: [.zero, .milliseconds(250)], interrupts: 1)
+            #expect(over.result == .zero)
+            #expect(over.asked == [250])
+        }
+
+        @Test(arguments: [Int32(0), -1])
+        func `a poll without a limit in time asks again with the same timeout`(_ timeout: Int32) throws {
+            let made = try Self.poll(timeout: timeout, readings: [], interrupts: 2)
+            #expect(made.result == 1)
+            #expect(made.asked == [timeout, timeout, timeout])
         }
     }
 

@@ -22,23 +22,13 @@ extension POSIX.Kernel.File.Open {
         permissions: ISO.`9945`.Kernel.File.Permissions,
         options: ISO.`9945`.Kernel.File.Open.Options
     ) throws(ISO.`9945`.Kernel.File.Open.Error) -> ISO.`9945`.Kernel.Descriptor {
-        while true {
-            do throws(ISO.`9945`.Kernel.File.Open.Error) {
-                return try ISO.`9945`.Kernel.File.Open.open(
-                    path: path,
-                    mode: mode,
-                    permissions: permissions,
-                    options: options
-                )
-            } catch {
-
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.File.Open.Error) in
+            try ISO.`9945`.Kernel.File.Open.open(
+                path: path,
+                mode: mode,
+                permissions: permissions,
+                options: options
+            )
         }
     }
 }

@@ -59,3 +59,20 @@ extension `POSIX.Kernel.Process Tests` {
         }
     }
 }
+
+extension `POSIX.Kernel.Process Tests` {
+    @Test
+    func `a process that leads no group starts a session of its own`() async {
+        await #expect(processExitsWith: .success) {
+            let session = try POSIX.Kernel.Process.Session.create()
+            #expect(try POSIX.Kernel.Process.Session.id(of: .current) == session)
+        }
+    }
+
+    @Test
+    func `waiting for a process that is no child fails`() {
+        let stranger = POSIX.Kernel.Process.ID(Int32.max)
+        #expect(throws: POSIX.Kernel.Process.Error.self) { _ = try POSIX.Kernel.Process.Wait.wait(.process(stranger)) }
+        #expect(throws: POSIX.Kernel.Process.Error.self) { try POSIX.Kernel.Process.Wait.exit(of: stranger) }
+    }
+}

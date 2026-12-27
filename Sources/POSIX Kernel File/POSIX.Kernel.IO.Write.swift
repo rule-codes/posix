@@ -18,12 +18,8 @@ extension POSIX.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Write.Error) in
+            unsafe try ISO.`9945`.Kernel.IO.Write.write(descriptor, from: buffer)
         }
     }
 
@@ -34,16 +30,12 @@ extension POSIX.Kernel.IO.Write {
         from buffer: UnsafeRawBufferPointer,
         at offset: ISO.`9945`.Kernel.File.Offset
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal {
-        while true {
-            do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                return unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
-                    descriptor,
-                    from: buffer,
-                    at: offset
-                )
-            } catch  where error.code.isInterrupted {
-                continue
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.IO.Write.Error) in
+            unsafe try ISO.`9945`.Kernel.IO.Write.pwrite(
+                descriptor,
+                from: buffer,
+                at: offset
+            )
         }
     }
 
@@ -53,15 +45,22 @@ extension POSIX.Kernel.IO.Write {
         _ descriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
     ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
-        var written = 0
-        while written < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
-            let count = Int(clamping: unsafe try write(descriptor, from: remaining))
-            if count == 0 {
+        try unsafe all(from: buffer) { (rest: UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) in
+            try unsafe write(descriptor, from: rest)
+        }
+    }
 
-                throw .platform(Error::Error(code: .EIO))
-            }
-            written += count
+    @inlinable
+    @unsafe
+    package static func all(
+        from buffer: UnsafeRawBufferPointer,
+        by write: (UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal
+    ) throws(ISO.`9945`.Kernel.IO.Write.Error) {
+        var rest = unsafe buffer[...]
+        while unsafe !rest.isEmpty {
+            let count = Int(clamping: unsafe try write(UnsafeRawBufferPointer(rebasing: rest)))
+            guard count > 0 else { throw .platform(Error::Error(code: .EIO)) }
+            unsafe rest = rest.dropFirst(count)
         }
     }
 }

@@ -8,8 +8,8 @@ extension ISO.`9945`.Kernel.File.Handle {
     public borrowing func write(
         all buffer: UnsafeRawBufferPointer
     ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
-        try unsafe Self.write(all: buffer) { (remaining: UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int in
-            Int(clamping: try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining))
+        try unsafe Self.write(all: buffer) { (remaining: UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal in
+            try unsafe ISO.`9945`.Kernel.IO.Write.write(descriptor, from: remaining)
         }
     }
 
@@ -17,23 +17,21 @@ extension ISO.`9945`.Kernel.File.Handle {
     @unsafe
     package static func write(
         all buffer: UnsafeRawBufferPointer,
-        by write: (UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Int
+        by write: (UnsafeRawBufferPointer) throws(ISO.`9945`.Kernel.IO.Write.Error) -> Cardinal
     ) throws(Either<Self.Error, ISO.`9945`.Kernel.Interrupt>) {
-        var written = 0
-        while written < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
-            let n: Int
+        var rest = unsafe buffer[...]
+        while unsafe !rest.isEmpty {
+            let count: Int
             do throws(ISO.`9945`.Kernel.IO.Write.Error) {
-                n = unsafe try write(remaining)
+                count = Int(clamping: unsafe try write(UnsafeRawBufferPointer(rebasing: rest)))
             } catch {
                 if error.code.isInterrupted {
-                    if written > 0 { continue }
+                    if unsafe rest.startIndex > 0 { continue }
                     throw .right(.occurred)
                 }
                 throw .left(Self.Error(from: error, operation: .write))
             }
-            if n == 0 {
-
+            guard count > 0 else {
                 throw .left(
                     Self.Error(
                         from: ISO.`9945`.Kernel.IO.Write.Error.platform(
@@ -43,7 +41,7 @@ extension ISO.`9945`.Kernel.File.Handle {
                     )
                 )
             }
-            written += n
+            unsafe rest = rest.dropFirst(count)
         }
     }
 }

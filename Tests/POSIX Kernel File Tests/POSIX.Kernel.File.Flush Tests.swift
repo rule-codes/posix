@@ -43,4 +43,23 @@
         }
     }
 
+    extension POSIX.Kernel.File.Flush.Test.`Edge Case` {
+        @Test
+        func `an open directory is flushed`() {
+            let path = Path(Array("/tmp".utf8).span)
+            #expect(throws: Never.self) { try POSIX.Kernel.File.Flush.directory(path: path.view) }
+        }
+    }
+
+    extension POSIX.Kernel.File.Flush.Test.`Edge Case` {
+        @Test
+        func `a pipe has nothing to flush to`() throws {
+            let pipe = try POSIX.Kernel.Pipe.pipe()
+            let error = #expect(throws: POSIX.Kernel.File.Flush.Error.self) {
+                try POSIX.Kernel.File.Flush.flush(pipe.write)
+            }
+            #expect(error?.code == .EINVAL)
+        }
+    }
+
 #endif

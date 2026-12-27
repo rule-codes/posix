@@ -17,19 +17,8 @@ extension POSIX.Kernel.File.Move {
         from oldPath: borrowing Path.Borrowed,
         to newPath: borrowing Path.Borrowed
     ) throws(ISO.`9945`.Kernel.File.Move.Error) {
-        while true {
-            do throws(ISO.`9945`.Kernel.File.Move.Error) {
-                try ISO.`9945`.Kernel.File.Move.move(from: oldPath, to: newPath)
-                return
-            } catch {
-
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.File.Move.Error) in
+            try ISO.`9945`.Kernel.File.Move.move(from: oldPath, to: newPath)
         }
     }
 
@@ -39,18 +28,8 @@ extension POSIX.Kernel.File.Move {
         from oldPath: UnsafePointer<Path.Char>,
         to newPath: UnsafePointer<Path.Char>
     ) throws(ISO.`9945`.Kernel.File.Move.Error) {
-        while true {
-            do throws(ISO.`9945`.Kernel.File.Move.Error) {
-                try unsafe ISO.`9945`.Kernel.File.Move.move(from: oldPath, to: newPath)
-                return
-            } catch {
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.File.Move.Error) in
+            try unsafe ISO.`9945`.Kernel.File.Move.move(from: oldPath, to: newPath)
         }
     }
 
@@ -62,23 +41,13 @@ extension POSIX.Kernel.File.Move {
         to newDescriptor: borrowing ISO.`9945`.Kernel.Descriptor,
         newPath: UnsafePointer<Path.Char>
     ) throws(ISO.`9945`.Kernel.File.Move.Error) {
-        while true {
-            do throws(ISO.`9945`.Kernel.File.Move.Error) {
-                try unsafe ISO.`9945`.Kernel.File.Move.move(
-                    from: oldDescriptor,
-                    oldPath: oldPath,
-                    to: newDescriptor,
-                    newPath: newPath
-                )
-                return
-            } catch {
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.File.Move.Error) in
+            try unsafe ISO.`9945`.Kernel.File.Move.move(
+                from: oldDescriptor,
+                oldPath: oldPath,
+                to: newDescriptor,
+                newPath: newPath
+            )
         }
     }
 }

@@ -17,18 +17,8 @@ extension POSIX.Kernel.Directory {
     public static func open(
         at path: UnsafePointer<Path.Char>
     ) throws(ISO.`9945`.Kernel.Directory.Error) -> ISO.`9945`.Kernel.Directory.Stream {
-        while true {
-            do throws(ISO.`9945`.Kernel.Directory.Error) {
-                return try unsafe ISO.`9945`.Kernel.Directory.open(at: path)
-            } catch {
-
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Directory.Error) in
+            try unsafe ISO.`9945`.Kernel.Directory.open(at: path)
         }
     }
 
@@ -36,17 +26,8 @@ extension POSIX.Kernel.Directory {
     public static func open(
         at path: borrowing Path.Borrowed
     ) throws(ISO.`9945`.Kernel.Directory.Error) -> ISO.`9945`.Kernel.Directory.Stream {
-        while true {
-            do throws(ISO.`9945`.Kernel.Directory.Error) {
-                return try ISO.`9945`.Kernel.Directory.open(at: path)
-            } catch {
-                if case .platform(let primitiveError) = error,
-                    primitiveError.code.isInterrupted
-                {
-                    continue
-                }
-                throw error
-            }
+        try POSIX.Kernel.uninterrupted { () throws(ISO.`9945`.Kernel.Directory.Error) in
+            try ISO.`9945`.Kernel.Directory.open(at: path)
         }
     }
 }

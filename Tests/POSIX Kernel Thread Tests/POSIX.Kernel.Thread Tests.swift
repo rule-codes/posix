@@ -34,4 +34,16 @@
         }
     }
 
+    extension `POSIX.Kernel.Thread Tests` {
+        @Test
+        func `an interrupted sleep goes on for what is left`() {
+            var asked: [Duration] = []
+            POSIX.Kernel.Thread.sleep(.seconds(3)) { duration in
+                asked.append(duration)
+                return duration > .seconds(1) ? duration - .seconds(1) : nil
+            }
+            #expect(asked == [.seconds(3), .seconds(2), .seconds(1)])
+        }
+    }
+
 #endif

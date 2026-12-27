@@ -43,10 +43,11 @@
 
         @Test
         func `the login name is read or refused`() {
-            #expect(throws: Never.self) {
-                do throws(ISO.`9945`.Kernel.User.Login.Error) {
-                    _ = try POSIX.Kernel.User.Login.name()
-                } catch {}
+            let expected = unsafe getlogin().map { unsafe Swift.String(cString: $0) }
+            do throws(ISO.`9945`.Kernel.User.Login.Error) {
+                #expect(try POSIX.Kernel.User.Login.name().map { "\($0)" } == expected)
+            } catch {
+                #expect(expected == nil)
             }
         }
 
