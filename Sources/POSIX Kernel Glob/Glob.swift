@@ -223,7 +223,7 @@
             options: Options
         ) -> Bool {
             let startsWithPeriod = entry.withName { name in
-                unsafe name.pointer[0] == ASCII.Character.Graphic.period
+                unsafe Byte(bitPattern: name.pointer[0]) == ASCII.Code.period.byte
             }
             guard startsWithPeriod else { return false }
 
@@ -305,7 +305,7 @@
 
         private static func appendPath(
             _ base: borrowing Path,
-            _ component: [UInt8]
+            _ component: [Byte]
         ) -> Path {
             let separator = separator(after: base)
             let gap = separator == nil ? 0 : 1
@@ -321,7 +321,7 @@
                         unsafe buffer[baseCount] = separator
                     }
                     for (index, byte) in component.enumerated() {
-                        unsafe buffer[baseCount + gap + index] = byte
+                        unsafe buffer[baseCount + gap + index] = byte.bitPattern
                     }
                 }
             )
@@ -329,8 +329,9 @@
 
         private static func separator(after base: borrowing Path) -> Path.Char? {
             let count = base.count
-            let endsWithSlant = unsafe count > 0 && base.view.pointer[count - 1] == ASCII.Character.Graphic.slant
-            return endsWithSlant ? nil : ASCII.Character.Graphic.slant
+            let slant = ASCII.Code.slant.byte.bitPattern
+            let endsWithSlant = unsafe count > 0 && base.view.pointer[count - 1] == slant
+            return endsWithSlant ? nil : slant
         }
     }
 #endif
