@@ -12,7 +12,14 @@
 
     private let payload: [Byte] = [1, 2, 3].map { Byte(bitPattern: UInt8($0)) }
 
-    private let hasIPv6 = (try? Socket.Create.create(domain: .inet6, kind: .datagram)) != nil
+    private let hasIPv6: Bool = {
+        do {
+            _ = try Socket.Create.create(domain: .inet6, kind: .datagram)
+            return true
+        } catch {
+            return false
+        }
+    }()
 
     private func listener() throws -> ISO.`9945`.Kernel.Descriptor {
         let listener = try Socket.Create.create(domain: .inet, kind: .stream)

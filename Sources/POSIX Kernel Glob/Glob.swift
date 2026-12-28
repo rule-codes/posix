@@ -152,8 +152,11 @@
                                 return false
                             }
                             return entry.withName { name in
-
-                                (try? ISO.`9945`.Glob.fnmatch(pattern: segmentView, name: name, options: fnmatchFlags)) == true
+                                do throws(ISO.`9945`.Glob.Fnmatch.Error) {
+                                    return try ISO.`9945`.Glob.fnmatch(pattern: segmentView, name: name, options: fnmatchFlags)
+                                } catch {
+                                    return false
+                                }
                             }
                         }
                     }
