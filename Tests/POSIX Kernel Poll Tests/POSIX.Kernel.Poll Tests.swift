@@ -220,12 +220,15 @@
         ) throws(Error::Error) -> (result: Cardinal, asked: [Int32]) {
             var readings = readings.makeIterator()
             var asked: [Int32] = []
-            let result = try POSIX.Kernel.Poll.poll(timeout: timeout, now: { readings.next() ?? .zero }) {
-                (remaining: Int32) throws(Error::Error) in
-                asked.append(remaining)
-                guard asked.count > interrupts else { throw Error::Error(code: .EINTR) }
-                return 1
-            }
+            let result = try POSIX.Kernel.Poll.poll(
+                timeout: timeout,
+                now: { readings.next() ?? .zero },
+                by: { (remaining: Int32) throws(Error::Error) in
+                    asked.append(remaining)
+                    guard asked.count > interrupts else { throw Error::Error(code: .EINTR) }
+                    return 1
+                }
+            )
             return (result, asked)
         }
 
