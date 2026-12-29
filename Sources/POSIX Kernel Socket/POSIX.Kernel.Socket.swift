@@ -54,3 +54,28 @@ extension POSIX.Kernel.Socket {
 
     public typealias Shutdown = ISO.`9945`.Kernel.Socket.Shutdown
 }
+
+extension POSIX.Kernel.Socket {
+
+    public typealias Interface = ISO.`9945`.Kernel.Socket.Interface
+}
+
+extension POSIX.Kernel.Socket {
+
+    public typealias Message = ISO.`9945`.Kernel.Socket.Message
+}
+
+extension POSIX.Kernel.Socket {
+
+    public typealias Option = ISO.`9945`.Kernel.Socket.Option
+}
+
+extension POSIX.Kernel.Socket {
+
+    public typealias Options = ISO.`9945`.Kernel.Socket.Options
+}
+
+extension POSIX.Kernel.Socket {
+
+    public typealias Pair = ISO.`9945`.Kernel.Socket.Pair
+}

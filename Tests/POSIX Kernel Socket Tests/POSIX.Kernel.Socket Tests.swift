@@ -53,6 +53,19 @@
         }
 
         @Test
+        func `an accepted socket has the options it was accepted with`() throws {
+            let listening = try listener()
+            let local = try Socket.Name.local(listening)
+            let client = try Socket.Create.create(domain: .inet, kind: .stream)
+            try POSIX.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
+            let accepted = try Socket.Accept.accept(listening, options: .nonBlock)
+            let status = fcntl(accepted._rawValue, F_GETFL)
+            let inheritance = fcntl(accepted._rawValue, F_GETFD)
+            #expect(status & O_NONBLOCK != 0)
+            #expect(inheritance & FD_CLOEXEC == 0)
+        }
+
+        @Test
         func `the typed IPv4 connect and the started connect reach a listener`() throws {
             let listening = try listener()
             let local = try Socket.Name.local(listening)
