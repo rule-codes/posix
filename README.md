@@ -4,7 +4,7 @@ Use this package when you make POSIX system calls from Swift and want calls that
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -32,19 +32,11 @@ Module `Either` here has the same name as the one of pointfreeco/swift-prelude; 
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
 Module `Path` here has the same name as the one of mxcl/path.swift; to use both, write:
 
 `.product(name: "Path", package: "path.swift", moduleAliases: ["Path": "MXPath"])`
 
 Module `Path` here has the same name as the one of mxcl/swift-sh, and no alias is known to build both into one app.
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -160,6 +152,8 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `POSIX.Kernel.IO.Error` (typealias)
 - `POSIX.Kernel.IO.Read` (enum)
 - `POSIX.Kernel.IO.Read.Error` (typealias)
+- `POSIX.Kernel.IO.Vector` (enum)
+- `POSIX.Kernel.IO.Vector.Segment` (typealias)
 - `POSIX.Kernel.IO.Write` (enum)
 - `POSIX.Kernel.IO.Write.Error` (typealias)
 - `POSIX.Kernel.Inode` (typealias)
@@ -280,9 +274,14 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `POSIX.Kernel.Socket.Create` (typealias)
 - `POSIX.Kernel.Socket.Descriptor` (typealias)
 - `POSIX.Kernel.Socket.Error` (typealias)
+- `POSIX.Kernel.Socket.Interface` (typealias)
 - `POSIX.Kernel.Socket.Kind` (typealias)
 - `POSIX.Kernel.Socket.Listen` (typealias)
+- `POSIX.Kernel.Socket.Message` (typealias)
 - `POSIX.Kernel.Socket.Name` (typealias)
+- `POSIX.Kernel.Socket.Option` (typealias)
+- `POSIX.Kernel.Socket.Options` (typealias)
+- `POSIX.Kernel.Socket.Pair` (typealias)
 - `POSIX.Kernel.Socket.Receive` (enum)
 - `POSIX.Kernel.Socket.Send` (enum)
 - `POSIX.Kernel.Socket.Shutdown` (typealias)
