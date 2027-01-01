@@ -25,7 +25,7 @@
         return pending
     }
 
-    @Suite(.disabled(if: unsafe getenv("CLAUDE_CODE_REMOTE") != nil))
+    @Suite
     struct `POSIX.Kernel.Signal Tests` {
         @Test
         func `an action that was set is the one read back`() throws {

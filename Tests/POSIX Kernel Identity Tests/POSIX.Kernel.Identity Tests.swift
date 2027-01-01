@@ -51,7 +51,7 @@
             }
         }
 
-        @Test(.disabled(if: unsafe getenv("CLAUDE_CODE_REMOTE") != nil))
+        @Test
         func `setting each id to its own value keeps it`() throws {
             let user = POSIX.Kernel.User.Real.id()
             let group = POSIX.Kernel.Group.Real.id()
