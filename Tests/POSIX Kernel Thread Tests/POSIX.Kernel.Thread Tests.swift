@@ -35,7 +35,7 @@
     }
 
     extension `POSIX.Kernel.Thread Tests` {
-        @Test(.bug("https://github.com/rule-codes/Issues/issues/425"))
+        @Test
         func `an interrupted sleep goes on for what is left`() {
             var asked: [Duration] = []
             POSIX.Kernel.Thread.sleep(.seconds(3)) { duration in
