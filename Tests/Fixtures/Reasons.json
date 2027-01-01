@@ -1,38 +1,38 @@
 [
   {
     "place": "Sources/POSIX Kernel Poll/POSIX.Kernel.Poll.swift poll arithmetic",
-    "digest": "ef6ddf43a65947ae-17c4cab99e16ad2b",
+    "digest": "ef6ddf43a65947ae-510494794b63db85",
     "claim": "safe",
     "reason": "now is given by the one caller, poll(_:timeout:), as Clock.Monotonic.now.offset: the time since the machine started, a 64-bit count of nanoseconds. The difference of two of them is far inside a Duration, which counts attoseconds in 128 bits.",
     "writer": 10154
   },
   {
     "place": "Sources/POSIX Kernel Poll/POSIX.Kernel.Poll.swift poll arithmetic",
-    "digest": "4153188f779f2d52-17c4cab99e16ad2b",
+    "digest": "4153188f779f2d52-510494794b63db85",
     "claim": "safe",
     "reason": "timeout is above 0 by the first guard, and the number taken off is from 0 to timeout: elapsed is at least zero by max(.zero, …), and the guard elapsed < .milliseconds(timeout) holds.",
     "writer": 10154
   },
   {
     "place": "Sources/POSIX Kernel Poll/POSIX.Kernel.Poll.swift poll conversion",
-    "digest": "ed169226e8d61f24-17c4cab99e16ad2b",
+    "digest": "ed169226e8d61f24-510494794b63db85",
     "claim": "safe",
     "reason": "elapsed is at least zero by max(.zero, …) and below timeout milliseconds by the guard before it, so the quotient is a number from 0 to timeout, an Int32. The divisor is the constant 1 millisecond.",
     "writer": 10154
   },
   {
     "place": "Sources/POSIX Kernel Socket/POSIX.Kernel.Socket.Receive.swift from precondition",
-    "digest": "f434c60e8e0f1bbd-7fbd7562a09f3020",
+    "digest": "aa39553b4f4d84fd-f6c98f15423d481c",
     "claim": "safe",
     "reason": "min(…, free.count) adds at most free.count, and free is buffer[initializedCount...], so the count stays at most buffer.count. What is added is 0 or more: Int(clamping:) of a Cardinal and the count of a buffer are never negative.",
-    "writer": 10154
+    "writer": 11717
   },
   {
     "place": "Sources/POSIX Kernel Socket/POSIX.Kernel.Socket.Receive.swift receive precondition",
-    "digest": "94c64952d3521e46-7fbd7562a09f3020",
+    "digest": "4513a793586c9463-f6c98f15423d481c",
     "claim": "safe",
     "reason": "min(…, free.count) adds at most free.count, and free is buffer[initializedCount...], so the count stays at most buffer.count. What is added is 0 or more: Int(clamping:) of a Cardinal and the count of a buffer are never negative.",
-    "writer": 10154
+    "writer": 11717
   },
   {
     "place": "Sources/POSIX Kernel Thread/POSIX.Kernel.Thread.swift POSIX.Kernel.Thread.yield call",
