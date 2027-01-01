@@ -24,7 +24,7 @@
             #expect(ran)
         }
 
-        @Test
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/424"))
         func `sleep lasts at least the duration`() {
             let clock = ContinuousClock()
             let start = clock.now
@@ -35,7 +35,7 @@
     }
 
     extension `POSIX.Kernel.Thread Tests` {
-        @Test
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/425"))
         func `an interrupted sleep goes on for what is left`() {
             var asked: [Duration] = []
             POSIX.Kernel.Thread.sleep(.seconds(3)) { duration in

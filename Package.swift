@@ -254,6 +254,7 @@ let package = Package(
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel Glob"),
                 .target(name: "POSIX Test Support"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
 
@@ -263,6 +264,7 @@ let package = Package(
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
                 .target(name: "POSIX Kernel File"),
                 .target(name: "POSIX Kernel Poll"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
 

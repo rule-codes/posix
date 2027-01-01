@@ -1,5 +1,6 @@
 #if Glob && !os(Windows)
 
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import POSIX_Test_Support
@@ -99,7 +100,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match simple wildcard pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -113,7 +114,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match question mark wildcard`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -127,7 +128,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match literal pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -140,7 +141,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match with path segments`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -155,7 +156,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match returns empty for no matches`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -169,7 +170,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match double star recursive`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -184,7 +185,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match double star finds all md files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -201,7 +202,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match character class`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -217,7 +218,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Dotfiles explicit policy excludes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -231,7 +232,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Dotfiles always policy includes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -245,7 +246,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Dotfiles never policy excludes hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -258,7 +259,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Explicit dotfile pattern matches hidden files`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -272,7 +273,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Deterministic ordering sorts results`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -285,7 +286,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Case insensitive matching`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
 
@@ -303,7 +304,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match with exclusion pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -322,7 +323,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Exclude pattern handles directory names containing spaces`() throws {
 
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
@@ -355,7 +356,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Exclude pattern with trailing doublestar excludes files inside (no space control)`()
             throws
         {
@@ -385,7 +386,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match with multiple include patterns`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -405,7 +406,7 @@
     }
 
     extension Glob.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match non-existent directory throws notFound`() throws {
             let pattern = try Glob.Pattern("*.txt")
 
@@ -417,7 +418,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match with skip error policy continues on error`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -436,7 +437,7 @@
     }
 
     extension Glob.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match empty pattern`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 let pattern = try Glob.Pattern("")
@@ -448,7 +449,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Match pattern with only star`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -494,7 +495,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a pattern text with a null byte matches nothing`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -502,7 +503,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a missing literal matches nothing and a slant at the end of the directory is not doubled`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -512,7 +513,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the depth is the number of directories a double star goes down`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 unsafe mkdir(dir + "/a", 0o755)
@@ -530,7 +531,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `matches without an order are the same matches`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -542,7 +543,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a file searched as a directory is an error or skipped`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)
@@ -554,7 +555,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `each failure of a directory has its glob error`() {
             let path = Path(Array("/a".utf8).span)
             func error(_ error: ISO.`9945`.Kernel.Directory.Error) -> Glob.Error { .init(from: error, pathView: path.view) }
@@ -568,7 +569,7 @@
             #expect(error(.closed) == .io(path: "/a", category: .other))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an entry whose type is known is not looked up`() {
             let path = Path(Array("/tmp".utf8).span)
             let unknown = Glob.isDirectory(path.view, type: nil, followSymlinks: false)
@@ -581,7 +582,7 @@
     }
 
     extension Glob.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the matches of several patterns are given in order`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 let names = (10..<40).map { dir + "/\($0)" }
@@ -591,7 +592,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a double star goes into hidden directories only when asked`() throws {
             try withTestDirectory { (dir: Swift.String) throws(Glob.Error) in
                 createTestFiles(in: dir)

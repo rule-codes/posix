@@ -1,6 +1,7 @@
 #if !os(Windows)
 
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import POSIX_Kernel_File
@@ -91,21 +92,21 @@
         context.outcome.withLock { $0 = made }
     }
 
-    private func interrupterThreadBody(_ context: PollInterrupterContext) {
-        for _ in 0..<12 {
-            usleep(50_000)
-            #if canImport(Darwin)
-                unsafe pthread_kill(context.target, SIGURG)
-            #else
-                pthread_kill(context.target, SIGURG)
-            #endif
-        }
-    }
-
     extension POSIX.Kernel.Poll.Test.`Edge Case` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang, .bug("https://github.com/rule-codes/Issues/issues/424"))
         func `poll with timeout returns near deadline despite repeated EINTR`() throws {
+            func interrupterThreadBody(_ context: PollInterrupterContext) {
+                for _ in 0..<12 {
+                    usleep(50_000)
+                    #if canImport(Darwin)
+                        unsafe pthread_kill(context.target, SIGURG)
+                    #else
+                        pthread_kill(context.target, SIGURG)
+                    #endif
+                }
+            }
+
             let descriptors = try POSIX.Kernel.Pipe.pipe()
 
             let previousHandler = installNonRestartingSIGURGHandler()
