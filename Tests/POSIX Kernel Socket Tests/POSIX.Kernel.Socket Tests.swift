@@ -3,9 +3,12 @@
     import Error
     @_spi(Syscall) import ISO_9945
     import ISO_9945_C_Library
+    import ISO_9945_Kernel_File
     import ISO_9945_Kernel_Socket
     import ISO_9945_Kernel_Socket_Address
+    import POSIX_Kernel_Poll
     import POSIX_Kernel_Socket
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private typealias Socket = POSIX.Kernel.Socket
@@ -26,6 +29,12 @@
         try Socket.Bind.bind(listener, address: Socket.Address.IPv4.loopback(port: 0))
         try Socket.Listen.listen(listener, backlog: 1)
         return listener
+    }
+
+    private func sendAndAwaitRefusal(_ client: borrowing ISO.`9945`.Kernel.Descriptor) throws {
+        _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+        var entries = [POSIX.Kernel.Poll.Entry(client, requested: .input)]
+        #expect(try POSIX.Kernel.Poll.poll(&entries, timeout: -1) == 1)
     }
 
     @Suite
@@ -194,24 +203,24 @@
             }
         }
 
-        @Test
+        @Test(.hang)
         func `finishing and waiting give the error the socket holds`() throws {
-            let closed = try Socket.Create.create(domain: .inet, kind: .datagram)
-            try Socket.Bind.bind(closed, address: Socket.Address.IPv4.loopback(port: 0))
-            let local = try Socket.Name.local(closed)
-            try ISO.`9945`.Kernel.Close.close(closed)
+            let refusing = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(refusing, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(refusing)
+            try POSIX.Kernel.Socket.Connect.connect(refusing, address: Socket.Address.IPv4.loopback(port: 9))
             let client = try Socket.Create.create(domain: .inet, kind: .datagram)
             try POSIX.Kernel.Socket.Connect.connect(client, address: local.address, length: local.length)
 
-            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            try sendAndAwaitRefusal(client)
             #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
                 try POSIX.Kernel.Socket.Connect.finish(client)
             }
-            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            try sendAndAwaitRefusal(client)
             #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
                 try POSIX.Kernel.Socket.Connect.wait(client)
             }
-            _ = try POSIX.Kernel.Socket.Send.send(client, from: payload.span)
+            try sendAndAwaitRefusal(client)
             #expect(throws: Socket.Error(code: .ECONNREFUSED)) {
                 try POSIX.Kernel.Socket.Connect.connect(client) { () throws(Socket.Error) in throw .interrupted }
             }
@@ -268,13 +277,38 @@
             let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
             _ = try POSIX.Kernel.Socket.Send.to(sender, from: payload.span, address: local.address, addressLength: local.length)
 
-            var header = ISO.`9945`.Kernel.Socket.Message.Header()
-            #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
-
             try POSIX.Kernel.Socket.Connect.connect(sender, address: local.address, length: local.length)
-            var empty = ISO.`9945`.Kernel.Socket.Message.Header()
-            #expect(try POSIX.Kernel.Socket.Send.message(sender, header: &empty) == 0)
-            #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header, options: .dontWait) == 0)
+
+            var segment = unsafe ISO.`9945`.Kernel.IO.Vector.Segment(base: nil, length: 0)
+            try withUnsafeMutablePointer(to: &segment) { segment throws in
+                var header = ISO.`9945`.Kernel.Socket.Message.Header()
+                header.vectors = unsafe .init(pointer: segment, count: 1)
+                #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
+                #expect(try POSIX.Kernel.Socket.Send.message(sender, header: &header) == 0)
+                #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
+            }
+        }
+
+        @Test
+        func `a message without segments counts none on Linux and is refused on Darwin`() throws {
+            let receiver = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try Socket.Bind.bind(receiver, address: Socket.Address.IPv4.loopback(port: 0))
+            let local = try Socket.Name.local(receiver)
+            let sender = try Socket.Create.create(domain: .inet, kind: .datagram)
+            try POSIX.Kernel.Socket.Connect.connect(sender, address: local.address, length: local.length)
+
+            var header = ISO.`9945`.Kernel.Socket.Message.Header()
+            #if canImport(Darwin)
+                #expect(throws: Socket.Error(code: .EMSGSIZE)) {
+                    _ = try POSIX.Kernel.Socket.Send.message(sender, header: &header)
+                }
+                #expect(throws: Socket.Error(code: .EMSGSIZE)) {
+                    _ = try POSIX.Kernel.Socket.Receive.message(receiver, header: &header)
+                }
+            #else
+                #expect(try POSIX.Kernel.Socket.Send.message(sender, header: &header) == 0)
+                #expect(try POSIX.Kernel.Socket.Receive.message(receiver, header: &header) == 0)
+            #endif
         }
     }
 

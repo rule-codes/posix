@@ -378,11 +378,14 @@ let package = Package(
             name: "POSIX Kernel Socket Tests",
             dependencies: [
                 .product(name: "ISO 9945 C Library", package: "iso-9945"),
+                .target(name: "POSIX Kernel Poll"),
                 .target(name: "POSIX Kernel Socket"),
                 .product(name: "Error", package: "error"),
                 .product(name: "ISO 9945", package: "iso-9945"),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket", package: "iso-9945"),
                 .product(name: "ISO 9945 Kernel Socket Address", package: "iso-9945"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],
